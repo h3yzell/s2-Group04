@@ -246,13 +246,19 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
       )}
 
       {actionError && (
-        <div style={{ marginTop: '0.75rem' }}>
-          <ErrorMessage message={actionError} />
+        <div className="card error" role="alert" style={{ marginTop: '0.75rem' }}>
+          <p style={{ margin: 0 }}>{actionError}</p>
         </div>
       )}
 
-      {loading && <Loading />}
-      {error && <ErrorMessage message={error} />}
+      {loading && <Loading label="reviews" />}
+      {error && (
+        <ErrorMessage
+          label="reviews"
+          message={error}
+          onRetry={() => window.location.reload()}
+        />
+      )}
 
       {!loading && !error && reviews.length === 0 && (
         <p className="muted" style={{ marginTop: '0.75rem' }}>

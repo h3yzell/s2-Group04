@@ -66,8 +66,14 @@ function VendorReviewsPanel({ shopId }) {
         )}
       </div>
 
-      {loading && <Loading />}
-      {error && <ErrorMessage message={error} />}
+      {loading && <Loading label="reviews" />}
+      {error && (
+        <ErrorMessage
+          label="reviews"
+          message={error}
+          onRetry={() => window.location.reload()}
+        />
+      )}
 
       {!loading && !error && reviews.length === 0 && (
         <div className="card" style={{ marginTop: '0.75rem' }}>
