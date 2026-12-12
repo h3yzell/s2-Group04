@@ -1,6 +1,6 @@
 # s2-XORed · Section 2 · Group 04
 CampusEats for IIUM: one app, every member's shop.
-Live: -
+Live: https://s2-xored.web.app
 
 ## Members
 | Matric  | Role       | Shop        | Feature | Branch          | Folder               |
