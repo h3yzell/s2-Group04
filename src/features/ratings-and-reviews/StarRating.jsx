@@ -34,7 +34,6 @@ export function StarPicker({ value, onChange, disabled = false }) {
             disabled={disabled}
             onClick={() => onChange(star)}
             style={{
-              background: 'none',
               border: '1px solid #c5cbd3',
               borderRadius: '8px',
               padding: '0.25rem 0.55rem',

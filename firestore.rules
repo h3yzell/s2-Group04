@@ -80,7 +80,9 @@ service cloud.firestore {
         && request.resource.data.studentUid == request.auth.uid
         && request.resource.data.shopId is string
         && request.resource.data.shopId.size() > 0
-        && !shopOwner(request.resource.data.shopId)
+        && exists(/databases/$(database)/documents/vendors/$(request.resource.data.shopId))
+        && (!('ownerUid' in get(/databases/$(database)/documents/vendors/$(request.resource.data.shopId)).data)
+          || !shopOwner(request.resource.data.shopId))
         && request.resource.data.rating is int
         && request.resource.data.rating >= 1
         && request.resource.data.rating <= 5

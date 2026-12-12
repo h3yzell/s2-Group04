@@ -230,7 +230,7 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
         </div>
       )}
 
-      {user && !isShopOwner && !myReview && (
+      {!loading && !error && user && !isShopOwner && !myReview && (
         <div className="card" style={{ marginTop: '0.75rem' }}>
           <h3>Write a review</h3>
           <ReviewForm submitLabel="Post review" onSubmit={handleCreate} />

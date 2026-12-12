@@ -138,6 +138,7 @@ function VendorReviewsPanel({ shopId }) {
                     type="button"
                     className="btn btn-outline btn-small"
                     style={{ marginTop: 0 }}
+                    disabled={saving}
                     onClick={() => startReply(review)}
                   >
                     {review.vendorReply ? 'Edit reply' : 'Reply'}
