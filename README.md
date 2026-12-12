@@ -28,7 +28,7 @@ Live: -
 | Role    | Email                   |
 |---------|-------------------------|
 | Admin   | admin@test.com          |
-| Vendor  | vendor-2416464@test.com |
+| Vendor  | vendor-<matric-number>@test.com (one per member) |
 | Student | student@test.com        |
 
 ## Tech

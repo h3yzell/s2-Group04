@@ -1,13 +1,12 @@
-// Small components for the three states of fetched data.
-export function Loading() {
-  return <p className="muted" role="status">Loading…</p>
+// Small components for the loading and error states of fetched data.
+export function Loading({ label = 'menus' }) {
+    return <p className="muted" role="status">Loading {label}…</p>
 }
-
-export function ErrorMessage({ message, onRetry }) {
-  return (
-    <div className="card error" role="alert">
-      <p>Could not load menus: {message}</p>
-      <button className="btn" onClick={onRetry}>Try again</button>
-    </div>
-  )
+export function ErrorMessage({ label = 'menus', message, onRetry }) {
+    return (
+        <div className="card error" role="alert">
+            <p>Could not load {label}. {message}</p>
+            <button className="btn" onClick={onRetry}>Try again</button>
+        </div>
+    )
 }

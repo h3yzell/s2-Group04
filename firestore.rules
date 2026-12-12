@@ -1,0 +1,75 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Base helpers ──
+    function signedIn() { return request.auth != null; }
+    function isUser(uid) { return signedIn() && request.auth.uid == uid; }
+    function userDoc() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function isAdmin() { return signedIn() && exists(userDoc()) && get(userDoc()).data.role == 'admin'; }
+    function vendorOwner(vendorId) {
+      return get(/databases/$(database)/documents/vendors/$(vendorId)).data.ownerUid;
+    }
+    // Group helpers: use these two in your feature's rule.
+    function shopOwner(shopId) { return signedIn() && vendorOwner(shopId) == request.auth.uid; }
+    function changesOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    // ── Base: users and roles ──
+    match /users/{uid} {
+      allow read: if isUser(uid) || isAdmin();
+      allow create: if isUser(uid) && request.resource.data.role == 'student';
+      allow update: if isAdmin() || (isUser(uid) && request.resource.data.role == resource.data.role);
+      allow delete: if isAdmin();
+    }
+
+    // ── Base: shops ──
+    // Firestore allows a write if ANY rule allows it, so the base only opens the basic fields.
+    // Each feature opens its own fields in its own block below.
+    match /vendors/{vendorId} {
+      allow read: if resource == null || resource.data.approved == true || isAdmin()
+        || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isAdmin() || (signedIn() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.approved == false);
+      allow update: if (isAdmin() && changesOnly(['approved', 'ownerUid']))
+        || (shopOwner(vendorId) && changesOnly(['name', 'location']));
+      allow delete: if isAdmin();
+
+      match /menu/{itemId} {
+        allow read: if true;
+        allow create, delete: if isAdmin() || shopOwner(vendorId);
+        allow update: if shopOwner(vendorId)
+          && changesOnly(['name', 'description', 'price', 'category', 'photoUrl']);
+      }
+    }
+
+    // ── Base: orders ──
+    match /orders/{orderId} {
+      allow read: if signedIn() && (resource.data.studentUid == request.auth.uid
+        || resource.data.vendorOwnerUid == request.auth.uid || isAdmin());
+
+      allow create: if signedIn()
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.status == 'Received'
+        && request.resource.data.vendorOwnerUid == vendorOwner(request.resource.data.vendorId);
+
+      allow update: if signedIn()
+        && resource.data.vendorOwnerUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+
+      allow update: if signedIn()
+        && resource.data.studentUid == request.auth.uid
+        && resource.data.status == 'Received'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pickupTime']);
+
+      allow delete: if signedIn()
+        && resource.data.studentUid == request.auth.uid
+        && resource.data.status == 'Received';
+    }
+
+    // ── Features: add your own block below, starting with a comment line like this ──
+    // ── Feature: <name> · owner <matric> ──
+  }
+}
