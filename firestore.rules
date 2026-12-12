@@ -71,5 +71,41 @@ service cloud.firestore {
 
     // ── Features: add your own block below, starting with a comment line like this ──
     // ── Feature: <name> · owner <matric> ──
+
+    // ── Feature: ratings-and-reviews · owner 2410063 ──
+    match /reviews/{reviewId} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.shopId is string
+        && request.resource.data.shopId.size() > 0
+        && !shopOwner(request.resource.data.shopId)
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() > 0
+        && request.resource.data.comment.size() <= 500
+        && (!('vendorReply' in request.resource.data) || request.resource.data.vendorReply == null);
+
+      allow update: if (signedIn()
+          && resource.data.studentUid == request.auth.uid
+          && changesOnly(['rating', 'comment', 'updatedAt'])
+          && request.resource.data.rating is int
+          && request.resource.data.rating >= 1
+          && request.resource.data.rating <= 5
+          && request.resource.data.comment is string
+          && request.resource.data.comment.size() > 0
+          && request.resource.data.comment.size() <= 500)
+        || (shopOwner(resource.data.shopId)
+          && changesOnly(['vendorReply', 'vendorReplyAt'])
+          && (request.resource.data.vendorReply == null
+            || (request.resource.data.vendorReply is string
+              && request.resource.data.vendorReply.size() <= 500)));
+
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.studentUid == request.auth.uid);
+    }
   }
 }
