@@ -1,8 +1,8 @@
 // Feature: ratings-and-reviews · owner 2410063
 // Shop ratings summary, student review form, and vendor replies on /vendor/:id.
 
-import { useState } from 'react'
-import { Link } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useSubscription } from '../../hooks/useSubscription.js'
 import { Loading, ErrorMessage } from '../../components/Status.jsx'
@@ -152,6 +152,8 @@ function VendorReplyForm({ review, onDone }) {
 
 function ShopReviews({ shopId, vendorOwnerUid }) {
   const { user, profile, role } = useAuth()
+  const { hash } = useLocation()
+  const sectionRef = useRef(null)
   const { data: reviews, loading, error } = useSubscription(
     subscribeToShopReviews,
     [shopId],
@@ -160,6 +162,12 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
   const [editingId, setEditingId] = useState(null)
   const [replyingId, setReplyingId] = useState(null)
   const [actionError, setActionError] = useState(null)
+
+  useEffect(() => {
+    if (hash === '#reviews' && sectionRef.current) {
+      sectionRef.current.scrollIntoView({ behavior: 'smooth' })
+    }
+  }, [hash, shopId])
 
   const isShopOwner = Boolean(user && vendorOwnerUid && user.uid === vendorOwnerUid)
   const isAdmin = role === 'admin'
@@ -194,7 +202,7 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
   }
 
   return (
-    <section aria-labelledby="reviews-heading" style={{ marginTop: '2rem' }}>
+    <section id="reviews" ref={sectionRef} aria-labelledby="reviews-heading" style={{ marginTop: '2rem' }}>
       <div className="row" style={{ flexWrap: 'wrap' }}>
         <h3 id="reviews-heading" className="section-title" style={{ margin: 0 }}>
           Ratings &amp; Reviews
