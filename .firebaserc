@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "s2-xored": "s2-xored",
+    "default": "s2-xored"
+  },
+  "targets": {},
+  "etags": {}
+}
