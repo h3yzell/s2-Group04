@@ -16,6 +16,7 @@ Live: https://s2-xored.web.app
 ## Features
 | Feature | Problem it solves (who it helps) | Screen / route | Firestore data | Offline strategy |
 |---------|----------------------------------|----------------|----------------|------------------|
+| Ratings and reviews | Students rate and review shops; vendors reply to feedback | /vendor/:id & /dashboard | reviews (`shopId`, `studentUid`, `rating`, `comment`, `vendorReply`) | Stale-While-Revalidate |
 | Promotions | Vendor creates promo codes; students apply them at checkout       | /shop/:id (stars) | reviews | Stale-While-Revalidate |
 
 ## Run it
