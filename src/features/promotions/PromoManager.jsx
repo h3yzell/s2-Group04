@@ -49,13 +49,10 @@ function PromoManager({ vendorId }) {
           : null,
       });
       setValues(EMPTY);
-    } catch (err) {
-      setFormError(
-        err.reason === "taken"
-          ? err.message
-          : "Could not create the code. Try again.",
-      );
-    } finally {
+            } catch (err) {
+            console.error(err)
+            setFormError(err.reason === 'taken' ? err.message : `Could not create the code. (${err.code ?? err.message})`)
+        } finally {
       setBusy(false);
     }
   }

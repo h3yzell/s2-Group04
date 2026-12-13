@@ -8,7 +8,7 @@ import { placeOrders } from '../services/orders.js'
 import SoldOutNotice from '../features/opening-hours/SoldOutNotice.jsx'
 import { useSoldOutInCart } from '../features/opening-hours/useSoldOutInCart.js'
 import PromoCodeInput from '../features/promotions/PromoCodeInput.jsx'
-import AlreadyRedeemedDialog from '../features/promotions/AlreadyRedeemedDialog.jsx'
+import AlreadyRedeemedDialog from '../features/promotions/AlreadyRedeemDialog.jsx'
 import { hasRedeemed } from '../features/promotions/promoService.js'
 import { discountFor, eligibleSubtotal } from '../features/promotions/promoUtils.js'
 
@@ -81,6 +81,7 @@ function CartPage() {
                         onAlreadyRedeemed={() => setShowRedeemed(true)} />
                     {discount > 0 && <p className="muted">Subtotal: RM {total.toFixed(2)}</p>}
                     {discount > 0 && <p className="muted">Promo {promo.code}: −RM {discount.toFixed(2)}</p>}
+                     <p className="cart-total">Total: RM {payable.toFixed(2)}</p>
                 </div>
                 <CheckoutForm defaultName={user.displayName ?? ''} onPlaceOrder={handlePlaceOrder}
                     placing={placing} error={error} />
