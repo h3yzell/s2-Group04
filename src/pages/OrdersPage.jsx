@@ -34,6 +34,9 @@ function OrdersPage() {
                             ))}
                         </ul>
                         <p className="muted">Placed {order.createdAt?.toDate().toLocaleString('en-MY') ?? 'just now'}</p>
+                        {order.discount > 0 && (
+                            <p className="muted">Promo {order.promoCode}: −RM {order.discount.toFixed(2)}</p>
+                        )}
                         <p className="cart-total">Total: RM {order.total.toFixed(2)}</p>
                         <OrderStatus status={order.status} />
                         {order.status === 'Received' && <OrderActions order={order} />}
