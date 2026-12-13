@@ -18,6 +18,7 @@ Live: https://s2-xored.web.app
 |---------|----------------------------------|----------------|----------------|------------------|
 | Opening hours and sold out | Vendors set their hours and mark items sold out. Students see both live, so they don't order from the wrong menu | / & /vendor/:id (students), /dashboard (vendors), /cart (checkout check) | vendors (`openHours`: `{ open, close }`), vendors/{shopId}/menu (`soldOut`) | Network First (planned for v1.1) |
 | Ratings and reviews | Students rate and review shops; vendors reply to feedback | /vendor/:id & /dashboard | reviews (`shopId`, `studentUid`, `rating`, `comment`, `vendorReply`) | Stale-While-Revalidate |
+| Promotions | Vendors creates promo codes to offer students with cheaper meals while creates oppurtunity for vendors in sales marketing | /dashboard , /cart | vendors/{shopId}/promos , vendors/{shopId}/promos/{code}/redemptions (`uid`, `redeemedAt`), orders (`promoCode`, `discount`, `subtotal`) | Network First (planned for v1.1) |
 
 ## Run it
 1. git clone https://github.com/h3yzell/s2-XORed.git  && cd s2-XORed

@@ -40,3 +40,16 @@ Each group member logs their own AI usage entries under their matric number.
   - Saved hours as the vendor and saw them change as a student without refreshing.
   - Marked an item sold out and checked that "Add to cart" was disabled.
   - Checked that checkout is blocked when an item in the cart sells out.
+
+## 2410997
+
+### Week 10 (v1.0 — Promotions)
+- **Tool:** Claude Code
+- **What I asked for:** For a guideline how to build the feature 
+- **What AI gave:** Code with explanations starting from the vendor page to create and switch off codes, a promo input at checkout, an "already redeemed" popup,  the Firestore service and discount calculation.
+- **Problems I ran into and what I learned:**
+  - Promo code could not be created: The form showed "Could not create the code. Try again." and I first thought it was a bug in my code. The real cause was that the Promotions block in `firestore.rules` was not published in the Firebase console, so Firestore rejected the write with a permission error. Editing `firestore.rules` in the project only changes a local copy. The rules must be pasted into Firebase Console rules and published. I learned to check the browser console for the real error code, because my generic error message hid it
+  - **How I verified it:**
+  - use my vendor account to "Aro Cafe" creating a new promocode 
+  - Student able to use the promo code on item from my vendor successfully
+  - student unable to redeem the promo code twice or use it on another vendor
