@@ -22,3 +22,7 @@ export function isOpenNow(vendor) {
     
     return now >= vendor.openHours.open && now < vendor.openHours.close
 }
+
+export function isSoldOut(item) {
+    return item.soldOut ?? !item.available
+}

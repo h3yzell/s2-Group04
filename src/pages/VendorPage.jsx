@@ -4,6 +4,7 @@ import MenuList from '../components/MenuList.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 import ShopReviews from '../features/ratings-and-reviews/ShopReviews.jsx'
 import ShopHours from '../features/opening-hours/ShopHours.jsx'
+import { isSoldOut } from '../features/opening-hours/hours.js'
 
 function VendorPage() {
     const { id } = useParams()
@@ -26,7 +27,7 @@ function VendorMenu({ id }) {
         )
     }
 
-    const items = menu.map((item) => ({ ...item, vendorName: vendor.name, vendorOwnerUid: vendor.ownerUid ?? null }))
+    const items = menu.map((item) => ({ ...item, available: !isSoldOut(item), vendorName: vendor.name, vendorOwnerUid: vendor.ownerUid ?? null }))
 
     return (
         <section>

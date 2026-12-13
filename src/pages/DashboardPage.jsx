@@ -7,6 +7,7 @@ import MenuManager from '../components/MenuManager.jsx'
 import { Loading } from '../components/Status.jsx'
 import VendorReviewsPanel from '../features/ratings-and-reviews/VendorReviewsPanel.jsx'
 import OpenHoursForm from '../features/opening-hours/OpenHoursForm.jsx'
+import SoldOutList from '../features/opening-hours/SoldOutList.jsx'
 
 function DashboardPage() {
   const { user } = useAuth()
@@ -19,8 +20,9 @@ function DashboardPage() {
       <VendorOrders ownerUid={user.uid} />
       {/* Vendor features: add your component here, one line each */}
       <VendorReviewsPanel shopId={vendor.id} />
-      <MenuManager vendorId={vendor.id} />
       <OpenHoursForm vendor={vendor} />
+      <SoldOutList shopId={vendor.id} />
+      <MenuManager vendorId={vendor.id} />
     </section>
   )
 }

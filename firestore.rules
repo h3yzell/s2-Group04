@@ -110,9 +110,13 @@ service cloud.firestore {
         || (signedIn() && resource.data.studentUid == request.auth.uid);
     }
 
-      // ── Feature: Opening hours and sold out · owner 2415845 ──
-      match /vendors/{shopId} {
-        allow update: if shopOwner(shopId) && changesOnly(['openHours']);
+    // ── Feature: Opening hours and sold out · owner 2415845 ──
+    match /vendors/{shopId} {
+      allow update: if shopOwner(shopId) && changesOnly(['openHours']);
+
+      match /menu/{itemId} {
+        allow update: if shopOwner(shopId) && changesOnly(['soldOut']);
+      }
     }
   }
 }

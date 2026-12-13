@@ -8,6 +8,7 @@ function OpenHoursForm({ vendor }) {
     const [open, setOpen] = useState(vendor.openHours.open ?? '')
     const [close, setClose] = useState(vendor.openHours.close ?? '')
     const [message, setMessage] = useState('')
+    const [saving, setSaving] = useState(false)
     const [error, setError] = useState('')
 
     async function handleSubmit(event) {
@@ -24,16 +25,20 @@ function OpenHoursForm({ vendor }) {
             return
         }
 
+        setSaving(true)
+
         try {
             await saveOpenHours(vendor.id, open, close)
             setMessage('Opening hours saved.')
         } catch (err) {
             setError(`Could not save. ${err.message}`)
+        } finally {
+            setSaving(false)
         }
     }
 
     return (
-        <form className="card form" onSubmit={handleSubmit}>
+        <form className="card form" style={{ marginTop: '1.5rem' }} onSubmit={handleSubmit}>
             <h3>Opening hours</h3>
 
             <label htmlFor="open-time">Opens at</label>
@@ -44,7 +49,9 @@ function OpenHoursForm({ vendor }) {
 
             {error && <p className="field-error" role="alert">{error}</p>}
             {message && <p role="status">{message}</p>}
-            <button type="submit" className="btn">Save Changes</button>
+            <button type="submit" className="btn" disabled={saving}>
+                {saving ? 'Saving…' : 'Save Changes'}
+            </button>
         </form>
     )
 }
