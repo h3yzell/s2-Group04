@@ -7,6 +7,11 @@ import CheckoutForm from '../components/CheckoutForm.jsx'
 import { placeOrders } from '../services/orders.js'
 import SoldOutNotice from '../features/opening-hours/SoldOutNotice.jsx'
 import { useSoldOutInCart } from '../features/opening-hours/useSoldOutInCart.js'
+import PromoCodeInput from '../features/promotions/PromoCodeInput.jsx'
+import AlreadyRedeemedDialog from '../features/promotions/AlreadyRedeemedDialog.jsx'
+import { hasRedeemed } from '../features/promotions/promoService.js'
+import { discountFor, eligibleSubtotal } from '../features/promotions/promoUtils.js'
+
 
 function CartPage() {
     const { cart, total, changeQty, removeFromCart, clearCart } = useCart()
@@ -14,7 +19,13 @@ function CartPage() {
     const navigate = useNavigate()
     const [error, setError] = useState('')
     const [placing, setPlacing] = useState(false)
+    const [promo, setPromo] = useState(null)
+    const [showRedeemed, setShowRedeemed] = useState(false)
     const soldOutItems = useSoldOutInCart(cart)
+
+    const vendorIds = [...new Set(cart.map((line) => line.item.vendorId).filter(Boolean))]
+    const discount = promo ? discountFor(promo, eligibleSubtotal(cart, promo.vendorId)) : 0
+    const payable = Math.max(0, total - discount)
 
     async function handlePlaceOrder(details) {
         if (placing) return
@@ -25,11 +36,21 @@ function CartPage() {
         setError('')
         setPlacing(true)
         try {
-            await placeOrders(user, cart, details)
+            await placeOrders(user, cart, details, promo)
             clearCart()
             navigate('/orders')
         } catch (error) {
-            setError(`Could not place the order. ${error.message}`)
+             const usedAlready = error.reason === 'already-redeemed'
+                || (promo && error.code === 'permission-denied' && await hasRedeemed(promo, user.uid).catch(() => false))
+            if (usedAlready) {
+                setPromo(null)
+                setShowRedeemed(true)
+            } else if (error.reason) {
+                setPromo(null)
+                setError(error.message)
+            } else {
+                setError(`Could not place the order. ${error.message}`)
+            }
         } finally {
             setPlacing(false)
         }
@@ -55,11 +76,16 @@ function CartPage() {
                                 onChangeQty={changeQty} onRemove={removeFromCart} disabled={placing} />
                         ))}
                     </ul>
-                    <p className="cart-total">Total: RM {total.toFixed(2)}</p>
+                    <PromoCodeInput vendorIds={vendorIds} promo={promo} discount={discount} disabled={placing}
+                        onApply={setPromo} onRemove={() => setPromo(null)}
+                        onAlreadyRedeemed={() => setShowRedeemed(true)} />
+                    {discount > 0 && <p className="muted">Subtotal: RM {total.toFixed(2)}</p>}
+                    {discount > 0 && <p className="muted">Promo {promo.code}: −RM {discount.toFixed(2)}</p>}
                 </div>
                 <CheckoutForm defaultName={user.displayName ?? ''} onPlaceOrder={handlePlaceOrder}
                     placing={placing} error={error} />
             </div>
+             <AlreadyRedeemedDialog open={showRedeemed} onClose={() => setShowRedeemed(false)} />
         </>
     )
 }
