@@ -26,8 +26,6 @@ service cloud.firestore {
     }
 
     // ── Base: shops ──
-    // Firestore allows a write if ANY rule allows it, so the base only opens the basic fields.
-    // Each feature opens its own fields in its own block below.
     match /vendors/{vendorId} {
       allow read: if resource == null || resource.data.approved == true || isAdmin()
         || (signedIn() && resource.data.ownerUid == request.auth.uid);
@@ -61,14 +59,23 @@ service cloud.firestore {
 
       allow update: if signedIn()
         && resource.data.studentUid == request.auth.uid
-        && resource.data.status == 'Received'
+        && request.data.status == 'Received'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pickupTime']);
 
       allow delete: if signedIn()
         && resource.data.studentUid == request.auth.uid
-        && resource.data.status == 'Received';
+        && request.resource.data.status == 'Received';
     }
 
+    // ── Features: Favorites ──
+    match /users/{uid}/favourites/{favouriteDoc} {
+      allow read, delete: if isUser(uid);
+      allow create, update: if isUser(uid)
+        && request.resource.data.keys().hasOnly(['items'])
+        && request.resource.data.items is list;
+    }
+
+    // ── Features: add your own block above ──
     // ── Features: add your own block below, starting with a comment line like this ──
     
     // ── Feature: Promotions · owner 2410997 ──

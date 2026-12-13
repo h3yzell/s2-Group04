@@ -27,14 +27,22 @@ function VendorMenu({ id }) {
         )
     }
 
+    const items = (Array.isArray(menu) ? menu : []).map((item) => ({
+        ...item,
+        vendorName: vendor.name,
+        vendorOwnerUid: vendor.ownerUid ?? null,
+    }))
+
+    const hours = vendor.openHours && typeof vendor.openHours === 'object'
+        ? [vendor.openHours.open, vendor.openHours.close].filter(Boolean).join(' - ')
+        : vendor.openHours
     const items = menu.map((item) => ({ ...item, available: !isSoldOut(item), vendorName: vendor.name, vendorOwnerUid: vendor.ownerUid ?? null }))
 
     return (
         <section>
             <p><Link to="/">← All vendors</Link></p>
             <h2 className="section-title">Menu: {vendor.name}</h2>
-            <p className="muted">{vendor.location}</p>
-            <ShopHours vendor={vendor} />
+            <p className="muted">{vendor.location}{hours ? ` · ${hours}` : ''}</p>
             <MenuList items={items} />
             <ShopReviews shopId={vendor.id} vendorOwnerUid={vendor.ownerUid ?? null} />
         </section>
