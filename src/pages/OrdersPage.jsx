@@ -3,6 +3,7 @@ import OrderActions from '../components/OrderActions.jsx'
 import OrderStatus from '../components/OrderStatus.jsx'
 import { ErrorMessage, Loading } from '../components/Status.jsx'
 import { useMyOrders } from '../hooks/useMyOrders.js'
+import OrderReviewLink from '../features/ratings-and-reviews/OrderReviewLink.jsx'
 
 function OrdersPage() {
     const { orders, loading, error, reload } = useMyOrders()
@@ -33,9 +34,13 @@ function OrdersPage() {
                             ))}
                         </ul>
                         <p className="muted">Placed {order.createdAt?.toDate().toLocaleString('en-MY') ?? 'just now'}</p>
+                        {order.discount > 0 && (
+                            <p className="muted">Promo {order.promoCode}: −RM {order.discount.toFixed(2)}</p>
+                        )}
                         <p className="cart-total">Total: RM {order.total.toFixed(2)}</p>
                         <OrderStatus status={order.status} />
                         {order.status === 'Received' && <OrderActions order={order} />}
+                        <OrderReviewLink order={order} />
                     </li>
                 ))}
             </ul>

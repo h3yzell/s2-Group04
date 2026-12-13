@@ -76,5 +76,75 @@ service cloud.firestore {
     }
 
     // ── Features: add your own block above ──
+    // ── Features: add your own block below, starting with a comment line like this ──
+    
+    // ── Feature: Promotions · owner 2410997 ──
+    match /vendors/{vendorId}/promos/{code} {
+      allow get: if signedIn();
+      allow list: if shopOwner(vendorId) || isAdmin();
+      allow create: if shopOwner(vendorId)
+        && request.resource.data.code == code
+        && request.resource.data.active == true;
+      allow update: if shopOwner(vendorId) && changesOnly(['active']);
+      allow delete: if false;
+
+      // One document per student. Create-only (no update, no delete) = a code is claimed once.
+      match /redemptions/{uid} {
+        allow get: if isUser(uid);
+        allow create: if isUser(uid)
+          && request.resource.data.uid == uid
+          && get(/databases/$(database)/documents/vendors/$(vendorId)/promos/$(code)).data.active == true
+          && (get(/databases/$(database)/documents/vendors/$(vendorId)/promos/$(code)).data.expiresAt == null
+              || get(/databases/$(database)/documents/vendors/$(vendorId)/promos/$(code)).data.expiresAt > request.time);
+        allow update, delete: if false;
+      }
+    }
+
+    // ── Feature: ratings-and-reviews · owner 2410063 ──
+    match /reviews/{reviewId} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.shopId is string
+        && request.resource.data.shopId.size() > 0
+        && exists(/databases/$(database)/documents/vendors/$(request.resource.data.shopId))
+        && (!('ownerUid' in get(/databases/$(database)/documents/vendors/$(request.resource.data.shopId)).data)
+          || !shopOwner(request.resource.data.shopId))
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() > 0
+        && request.resource.data.comment.size() <= 500
+        && (!('vendorReply' in request.resource.data) || request.resource.data.vendorReply == null);
+
+      allow update: if (signedIn()
+          && resource.data.studentUid == request.auth.uid
+          && changesOnly(['rating', 'comment', 'updatedAt'])
+          && request.resource.data.rating is int
+          && request.resource.data.rating >= 1
+          && request.resource.data.rating <= 5
+          && request.resource.data.comment is string
+          && request.resource.data.comment.size() > 0
+          && request.resource.data.comment.size() <= 500)
+        || (shopOwner(resource.data.shopId)
+          && changesOnly(['vendorReply', 'vendorReplyAt'])
+          && (request.resource.data.vendorReply == null
+            || (request.resource.data.vendorReply is string
+              && request.resource.data.vendorReply.size() <= 500)));
+
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.studentUid == request.auth.uid);
+    }
+
+    // ── Feature: Opening hours and sold out · owner 2415845 ──
+    match /vendors/{shopId} {
+      allow update: if shopOwner(shopId) && changesOnly(['openHours']);
+
+      match /menu/{itemId} {
+        allow update: if shopOwner(shopId) && changesOnly(['soldOut']);
+      }
+    }
   }
 }

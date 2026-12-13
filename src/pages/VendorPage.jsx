@@ -2,6 +2,9 @@ import { Link, useParams } from 'react-router'
 import { useVendor } from '../hooks/useVendor.js'
 import MenuList from '../components/MenuList.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
+import ShopReviews from '../features/ratings-and-reviews/ShopReviews.jsx'
+import ShopHours from '../features/opening-hours/ShopHours.jsx'
+import { isSoldOut } from '../features/opening-hours/hours.js'
 
 function VendorPage() {
     const { id } = useParams()
@@ -33,6 +36,7 @@ function VendorMenu({ id }) {
     const hours = vendor.openHours && typeof vendor.openHours === 'object'
         ? [vendor.openHours.open, vendor.openHours.close].filter(Boolean).join(' - ')
         : vendor.openHours
+    const items = menu.map((item) => ({ ...item, available: !isSoldOut(item), vendorName: vendor.name, vendorOwnerUid: vendor.ownerUid ?? null }))
 
     return (
         <section>
@@ -40,6 +44,7 @@ function VendorMenu({ id }) {
             <h2 className="section-title">Menu: {vendor.name}</h2>
             <p className="muted">{vendor.location}{hours ? ` · ${hours}` : ''}</p>
             <MenuList items={items} />
+            <ShopReviews shopId={vendor.id} vendorOwnerUid={vendor.ownerUid ?? null} />
         </section>
     )
 }

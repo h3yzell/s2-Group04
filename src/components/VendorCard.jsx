@@ -8,6 +8,7 @@ function formatOpenHours(openHours) {
   }
   return String(openHours)
 }
+import ShopHours from '../features/opening-hours/ShopHours.jsx'
 
 function VendorCard({ vendor }) {
   const { isFav, toggleFav } = useFavourites()
@@ -54,6 +55,7 @@ function VendorCard({ vendor }) {
         >
           {isFav(vendor.id, 'vendor') ? '♥' : '♡'}
         </button>
+        <ShopHours vendor={vendor} />
       </div>
     </Link>
   )
