@@ -58,7 +58,7 @@ function PromoManager({ vendorId }) {
   }
 
   return (
-    <div className="card">
+    <div style={{ marginTop:'1.5rem' }} className="card">
       <h3>Promo codes</h3>
       <p className="muted">
         Create a code and share it with students yourself (WhatsApp, Instagram,

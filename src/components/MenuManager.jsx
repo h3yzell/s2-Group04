@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSubscription } from '../hooks/useSubscription.js'
 import { subscribeToMenu, addMenuItem, deleteMenuItem } from '../services/vendors.js'
+import SoldOutToggle from '../features/opening-hours/SoldOutToggle.jsx'
 
 const EMPTY = { name: '', description: '', price: '', category: '', photoUrl: '' }
 
@@ -24,8 +25,9 @@ function MenuManager({ vendorId }) {
       <ul className="card cart-list">
         {menu.map((item) => (
           <li key={item.id} className="cart-line">
-            <p className="cart-name">{item.name} · RM {Number(item.price).toFixed(2)}</p>
+            <p style ={{ marginLeft: '1.5rem' }} className="cart-name">{item.name} · RM {Number(item.price).toFixed(2)}</p>
             <button type="button" className="link danger" onClick={() => deleteMenuItem(vendorId, item.id)}>Delete</button>
+            <SoldOutToggle item={item} />
           </li>
         ))}
       </ul>
