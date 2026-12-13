@@ -36,3 +36,7 @@ Each group member logs their own AI usage entries under their matric number.
   - "Insufficient permission" when saving hours: a rule does nothing until it is published.
   - The live site went blank after I saved new hours, because its older code expected text and not `{ open, close }`.
   - While testing, I found that the cart is shared between accounts on the same browser, because it is saved in `localStorage`.
+  - **How I verified it:**
+  - Saved hours as the vendor and saw them change as a student without refreshing.
+  - Marked an item sold out and checked that "Add to cart" was disabled.
+  - Checked that checkout is blocked when an item in the cart sells out.
