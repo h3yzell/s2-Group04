@@ -156,6 +156,29 @@ a.card:hover { border-color: var(--green-light); }
   .nav { flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.95rem; }
   .container { padding: 1rem; }
 }
+
+/* Feature: Favourites button */
+.fav-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #616e7c;
+  font-size: 1.5rem;
+  line-height: 1;
+  position: relative;
+  z-index: 10;
+  transition: transform 0.2s ease;
+}
+.fav-btn.active {
+  color: #e53e3e;
+  font-size: 2rem;
+}
+.vendor-card .fav-btn {
+  margin-top: 0.5rem;
+}
+.menu-card .fav-btn {
+  float: right;
+}
 /* ---- Promotions ---- */
 .promo-form { margin: 1rem 0; display: flex; flex-direction: column; gap: 0.35rem; }
 .promo-form label { font-weight: 600; font-size: 0.9rem; }

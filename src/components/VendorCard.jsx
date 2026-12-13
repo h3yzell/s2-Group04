@@ -25,22 +25,9 @@ function VendorCard({ vendor }) {
       <div>
         <h3>{name}</h3>
         <p className="muted">{vendor.location}</p>
-        <p className="muted">Open: {hours}</p>
-        <span className={vendor.isOpen ? 'status open' : 'status closed'}>
-          {vendor.isOpen ? 'Open now' : 'Closed'}
-        </span>
         <button
           type="button"
-          style={{
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            marginTop: '0.5rem',
-            color: isFav(vendor.id, 'vendor') ? '#e53e3e' : '#616e7c',
-            fontSize: isFav(vendor.id, 'vendor') ? '2rem' : '1.5rem',
-            position: 'relative',
-            zIndex: 10
-          }}
+          className={isFav(vendor.id, 'vendor') ? 'fav-btn active' : 'fav-btn'}
           onClick={(e) => {
             e.preventDefault()
             e.stopPropagation()

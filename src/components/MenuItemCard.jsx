@@ -13,14 +13,7 @@ function MenuItemCard({ item, onAdd }) {
         <div className="thumb" aria-hidden="true">{name.charAt(0)}</div>
         <button
           type="button"
-          style={{
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            float: 'right',
-            color: isFav(item.id, 'item') ? '#e53e3e' : '#616e7c',
-            fontSize: isFav(item.id, 'item') ? '2rem' : '1.5rem'
-          }}
+          className={isFav(item.id, 'item') ? 'fav-btn active' : 'fav-btn'}
           onClick={() => toggleFav({
             id: item.id,
             type: 'item',
