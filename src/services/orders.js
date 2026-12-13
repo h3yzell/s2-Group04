@@ -4,10 +4,13 @@ import {
 } from 'firebase/firestore'
 import { db } from '../firebase.js'
 import { loadLegacyCartVendors } from './vendors.js'
+import { addRedemptionToBatch } from '../features/promotions/promoService.js'
+import { discountFor } from '../features/promotions/promoUtils.js'
 
 export const STATUSES = ['Received', 'Preparing', 'Ready', 'Collected']
 
-export async function placeOrders(user, cart, details) {
+// promo (optional) is a checked promo from the promotions feature: it discounts its own shop's order.
+export async function placeOrders(user, cart, details, promo = null) {
     const legacyVendors = cart.some(({ item }) => !item.vendorId)
         ? await loadLegacyCartVendors()
         : null
@@ -31,6 +34,12 @@ export async function placeOrders(user, cart, details) {
             const vendor = await getDoc(doc(db, 'vendors', vendorId))
             vendorOwnerUid = vendor.data()?.ownerUid ?? null
         }
+        const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0)
+        let discount = 0
+        if (promo && promo.vendorId === vendorId) {
+            discount = discountFor(promo, subtotal)
+            if (discount > 0) await addRedemptionToBatch(batch, promo, user.uid) // claims the code
+        }
         batch.set(doc(orders), {
             studentUid: user.uid,
             studentName: details.name,
@@ -40,7 +49,10 @@ export async function placeOrders(user, cart, details) {
             vendorName,
             vendorOwnerUid,
             items,
-            total: items.reduce((sum, item) => sum + item.price * item.qty, 0),
+            subtotal,
+            promoCode: discount > 0 ? promo.code : null,
+            discount,
+            total: Math.round((subtotal - discount) * 100) / 100,
             status: 'Received',
             createdAt: serverTimestamp(),
         })
