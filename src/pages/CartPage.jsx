@@ -5,6 +5,8 @@ import { useCart } from '../hooks/useCart.js'
 import CartItem from '../components/CartItem.jsx'
 import CheckoutForm from '../components/CheckoutForm.jsx'
 import { placeOrders } from '../services/orders.js'
+import SoldOutNotice from '../features/opening-hours/SoldOutNotice.jsx'
+import { useSoldOutInCart } from '../features/opening-hours/useSoldOutInCart.js'
 
 function CartPage() {
     const { cart, total, changeQty, removeFromCart, clearCart } = useCart()
@@ -12,9 +14,14 @@ function CartPage() {
     const navigate = useNavigate()
     const [error, setError] = useState('')
     const [placing, setPlacing] = useState(false)
+    const soldOutItems = useSoldOutInCart(cart)
 
     async function handlePlaceOrder(details) {
         if (placing) return
+        if (soldOutItems.length > 0) {
+            setError('Remove the sold out items first.')
+            return
+        }
         setError('')
         setPlacing(true)
         try {
@@ -39,6 +46,7 @@ function CartPage() {
     return (
         <>
             <h2 className="section-title">Your cart</h2>
+            <SoldOutNotice items={soldOutItems} />
             <div className="cart-layout">
                 <div className="card">
                     <ul className="cart-list">
