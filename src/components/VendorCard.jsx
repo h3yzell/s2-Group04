@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { useFavourites } from '../features/useFavourites'
+import { useFavourites } from '../features/favourites/useFavourites'
 
 function formatOpenHours(openHours) {
   if (!openHours) return 'N/A'
