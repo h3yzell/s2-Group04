@@ -7,7 +7,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useFavourites } from './useFavourites'
-import { auth } from '../firebase.js'
+import { auth } from '../../firebase.js'
 
 function Favourites() {
   const { favourites, loading, toggleFav, isFav } = useFavourites()

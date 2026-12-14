@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { useFavourites } from '../features/useFavourites'
+import { useFavourites } from '../features/favourites/useFavourites'
 
 function MenuItemCard({ item, onAdd }) {
   const { isFav, toggleFav } = useFavourites()

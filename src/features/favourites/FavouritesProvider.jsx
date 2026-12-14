@@ -9,7 +9,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
 import { doc, onSnapshot, setDoc } from 'firebase/firestore'
 import { FavouritesContext } from './FavouritesContext'
-import { auth, db } from '../firebase.js'
+import { auth, db } from '../../firebase.js'
 
 export function FavouritesProvider({ children }) {
   const [favourites, setFavourites] = useState([])
