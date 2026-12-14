@@ -63,3 +63,16 @@ Each group member logs their own AI usage entries under their matric number.
 - **Problems I ran into and what I learned:**
 
 - **How I verified it:**
+
+## 2410233
+
+### Week 10 (v1.0 — Allergen and halal info)
+- **Tool:** Gemini
+- **What I asked for:** Guidance on finding and wiring up the allergen and halal filtering/editing feature (`src/features/allergens/`), handling missing dietary fields on existing menu items.
+- **What AI gave:** Explanations of how `allergenData.js` (`COMMON_ALLERGENS`, `HALAL_STATUSES`, and `updateItemDietaryInfo`), `VendorAllergenEditor.jsx`, and `MenuList.jsx` work together.
+- **Problems I ran into and what I learned:**
+  - Clicking the filter pills on the menu page at first looked like nothing reacted because preexisting items didn't have `allergens` or `halalStatus` values set yet, and `VendorAllergenEditor` is used in vendor management rather than directly on customer menu cards.
+- **How I verified it:**
+  - Verified the filter bar and menu cards render on `/vendor/2410233-la-primera`.
+ 
+

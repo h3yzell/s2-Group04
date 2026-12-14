@@ -143,5 +143,14 @@ service cloud.firestore {
         allow update: if shopOwner(shopId) && changesOnly(['soldOut']);
       }
     }
+
+        // ── Feature: Allergen and halal info · owner 2410233 ──
+    match /vendors/{shopId}/menu/{itemId} {
+      allow update: if shopOwner(shopId)
+        && changesOnly(['allergens', 'halalStatus'])
+        && (!('allergens' in request.resource.data) || request.resource.data.allergens is list)
+        && (!('halalStatus' in request.resource.data) || request.resource.data.halalStatus in ['Halal Certified', 'Muslim-Owned', 'Pork-Free', 'Not Specified']);
+    }
+
   }
 }
