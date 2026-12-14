@@ -1,3 +1,9 @@
+//Feature: Favourites
+//Owner: 2417035
+
+
+
+
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useFavourites } from './useFavourites'
@@ -235,10 +241,10 @@ function Favourites() {
       {/* No results message */}
       {((activeTab === 'vendors' && filteredVendors.length === 0 && vendors.length > 0) ||
         (activeTab === 'items' && filteredItems.length === 0 && items.length > 0)) && (
-        <div style={{ marginTop: '1rem', textAlign: 'center', color: '#616e7c' }}>
-          No matching results found for "{searchTerm}".
-        </div>
-      )}
+          <div style={{ marginTop: '1rem', textAlign: 'center', color: '#616e7c' }}>
+            No matching results found for "{searchTerm}".
+          </div>
+        )}
     </section>
   )
 }

@@ -53,3 +53,13 @@ Each group member logs their own AI usage entries under their matric number.
   - use my vendor account to "Aro Cafe" creating a new promocode 
   - Student able to use the promo code on item from my vendor successfully
   - student unable to redeem the promo code twice or use it on another vendor
+
+## 2417035
+
+### Week 10 (v1.0 — Favourites)
+- **Tool:** Claude Code
+- **What I used it for:**
+
+- **Problems I ran into and what I learned:**
+
+- **How I verified it:**

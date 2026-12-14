@@ -67,7 +67,7 @@ service cloud.firestore {
         && request.resource.data.status == 'Received';
     }
 
-    // ── Features: Favorites ──
+    // ── Feature: favourites · owner 2417035 ──
     match /users/{uid}/favourites/{favouriteDoc} {
       allow read, delete: if isUser(uid);
       allow create, update: if isUser(uid)
