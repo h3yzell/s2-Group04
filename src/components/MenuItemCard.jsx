@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import { useFavourites } from '../features/favourites/useFavourites'
+import AllergenBadges from '../features/allergens/AllergenBadges.jsx'
 
 function MenuItemCard({ item, onAdd }) {
   const { isFav, toggleFav } = useFavourites()
@@ -27,6 +28,7 @@ function MenuItemCard({ item, onAdd }) {
         </button>
         <p className="tag">{item.category}</p>
         <h3>{name}</h3>
+        <AllergenBadges item={item} />
         <p className="muted">{item.description}</p>
         <p className="price">RM {price.toFixed(2)}</p>
         <button className="btn" disabled={!item.available} onClick={() => onAdd(item)}>
