@@ -22,6 +22,17 @@ Live: https://s2-xored.web.app
 | Favourites | Students save their favourite vendors and menu items for quick access across devices | /, /vendor/:id, /favourites | users/{uid}/favourites/list (`items`) | Stale-While-Revalidate (planned for v1.1) |
 | Allergen and halal info | Students filter out allergens or filter by halal status; vendors set item dietary info | /vendor/:id & vendor menu manager | vendors/{shopId}/menu (`allergens`, `halalStatus`) | — |
 
+## Offline behaviour (v1.1)
+
+| What | Handled by | Strategy / behaviour | Owner |
+|---|---|---|---|
+| App shell (HTML, JS, CSS, icons) | Precache | Precache | Setup lead |
+| Page URLs (/vendor/:id, /orders) | navigateFallback | index.html | Setup lead |
+| /__/auth/ (Google sign-in) | Denylist | Network only | Setup lead |
+| Menu photos | menu-images | CacheFirst | Setup lead |
+| Firestore data | Firestore cache | Cached reads, queued writes | Setup lead |
+<!-- Each member adds 2 rows: their route, and their screen. -->
+
 ## Run it
 1. git clone https://github.com/h3yzell/s2-XORed.git  && cd s2-XORed
 2. npm install

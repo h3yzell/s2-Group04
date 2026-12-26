@@ -141,10 +141,6 @@ a.card:hover { border-color: var(--green-light); }
 .toast button.link-dark { background: transparent; color: #bfd8d5; text-decoration: underline; }
 
 /* Week 11: offline-first */
-.offline-banner {
-  background: #fff4e0; color: #7a4b00; border-bottom: 1px solid #f0d6a8;
-  padding: 0.6rem 1.5rem; text-align: center; font-size: 0.95rem;
-}
 .pending-badge {
   display: inline-block; margin: 0.25rem 0; padding: 0.15rem 0.6rem;
   background: #fff4e0; color: #7a4b00; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
@@ -192,3 +188,10 @@ a.card:hover { border-color: var(--green-light); }
 .modal { border: none; border-radius: var(--radius); padding: 1.5rem; max-width: 380px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25); }
 .modal::backdrop { background: rgba(0, 0, 0, 0.45); }
 .modal h3 { margin: 0 0 0.5rem; }
+
+/* Group project v1.1: offline messages */
+.offline-banner { margin: 0; padding: 0.6rem 1.5rem; background: #fff7e0;
+  color: #5c4300; border-bottom: 1px solid #e0a800; font-size: 0.9rem; }
+.pending-note { margin: 0.4rem 0 0; padding: 0.3rem 0.6rem; border-radius: 8px;
+  background: #fff7e0; color: #5c4300; font-size: 0.85rem; font-weight: 600; }
+.cache-note { margin: 0.25rem 0 0.75rem; color: #5c4300; font-size: 0.85rem; }
