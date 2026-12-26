@@ -74,5 +74,13 @@ Each group member logs their own AI usage entries under their matric number.
   - Clicking the filter pills on the menu page at first looked like nothing reacted because preexisting items didn't have `allergens` or `halalStatus` values set yet, and `VendorAllergenEditor` is used in vendor management rather than directly on customer menu cards.
 - **How I verified it:**
   - Verified the filter bar and menu cards render on `/vendor/2410233-la-primera`.
+
+### v1.1 — Offline PWA (Allergen and halal info)
+- **Tool:** Gemini
+- **What I asked for:** Help adding the `runtimeCaching` route in `vite.config.js` and testing offline mode.
+- **What AI gave:** Verified the `allergens` caching route under owner `2410233` and guided the offline test.
+- **Problems & learning:** Found the DevTools **Application** tab behind `>>`.
+- **How I verified it:** Built and previewed the app, went **Offline** in DevTools, reloaded `/vendor/2410233-la-primera`, and confirmed the offline banner and Dietary & Allergen Filter still work.
+
  
 

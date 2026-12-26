@@ -47,6 +47,15 @@ export default defineConfig({
           // ── Feature: Promotions · owner 2410997 ──
 
           // ── Feature: Allergen and halal info · owner 2410233 ──
+          {
+            urlPattern: ({ url }) => url.pathname.includes('/allergens'),
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'allergen-halal-data',
+              expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 7 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
 
           // ── App: menu photos (links to other sites) · Setup lead ──
           {
