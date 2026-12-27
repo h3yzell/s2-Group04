@@ -41,6 +41,17 @@ Each group member logs their own AI usage entries under their matric number.
   - Marked an item sold out and checked that "Add to cart" was disabled.
   - Checked that checkout is blocked when an item in the cart sells out.
 
+### v1.1 — PWA: caching route and offline behaviour
+- **Tool:** Claude Code
+- **What I asked for:** To be guided step by step: the idea, how the app worked offline, then each change.
+- **What AI gave:** Explanations and code in four lessons: the caching route, the "Saved copy" note, and "Waiting to send". 
+- **What I learned:**
+  - Firestore data does not go through the service worker. It has its own offline cache, so my route caches `/data/opening-hours.json` instead.
+  - Offline, `await` on a Firestore write waits until the phone reconnects, which left the button stuck on "Saving…".
+- **How I verified it:**
+  - `npm run lint` and `npm run build` pass.
+  - Using DevTools 
+
 ## 2410997
 
 ### Week 10 (v1.0 — Promotions)

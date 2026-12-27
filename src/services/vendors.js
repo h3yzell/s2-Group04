@@ -15,7 +15,11 @@ export function subscribeToVendors(onData, onError) {
 
 export function subscribeToMyVendor(uid, onData, onError) {
     const q = query(collection(db, 'vendors'), where('ownerUid', '==', uid))
-    return onSnapshot(q, (s) => onData(list(s)[0] ?? null), onError)
+    // pending: a change to this shop is still waiting on this phone
+    return onSnapshot(q, { includeMetadataChanges: true }, (s) => {
+        const shop = s.docs[0]
+        onData(shop ? { ...readDocument(shop), pending: shop.metadata.hasPendingWrites } : null)
+    }, onError)
 }
 
 export function subscribeToPendingVendors(onData, onError) {
@@ -47,7 +51,10 @@ export const deleteMenuItem = (vendorId, itemId) => deleteDoc(doc(db, 'vendors',
 export function subscribeToVendor(vendorId, onData, onError) {
     return onSnapshot(
         doc(db, 'vendors', vendorId),
-        (snapshot) => onData(snapshot.exists() ? readDocument(snapshot) : null),
+        { includeMetadataChanges: true },
+        (snapshot) => onData(snapshot.exists()
+            ? { ...readDocument(snapshot), fromCache: snapshot.metadata.fromCache }
+            : null),
         onError,
     )
 }
@@ -55,7 +62,12 @@ export function subscribeToVendor(vendorId, onData, onError) {
 export function subscribeToMenu(vendorId, onData, onError) {
     return onSnapshot(
         collection(db, 'vendors', vendorId, 'menu'),
-        (snapshot) => onData(snapshot.docs.map((item) => ({ ...readDocument(item), vendorId }))),
+        { includeMetadataChanges: true },
+        (snapshot) => onData(snapshot.docs.map((item) => ({
+            ...readDocument(item),
+            vendorId,
+            pending: item.metadata.hasPendingWrites,
+        }))),
         onError,
     )
 }

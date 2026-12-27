@@ -5,6 +5,7 @@ import { Loading, ErrorMessage } from '../components/Status.jsx'
 import ShopReviews from '../features/ratings-and-reviews/ShopReviews.jsx'
 import ShopHours from '../features/opening-hours/ShopHours.jsx'
 import { isSoldOut } from '../features/opening-hours/hours.js'
+import { useHoursNote } from '../features/opening-hours/useHoursNote.js'
 
 function VendorPage() {
     const { id } = useParams()
@@ -13,7 +14,8 @@ function VendorPage() {
 
 function VendorMenu({ id }) {
     const { vendor, menu, loading, error, reload } = useVendor(id)
-
+    const hoursNote = useHoursNote()
+    
     if (loading) return <Loading />
     if (error) return <ErrorMessage message={error} onRetry={reload} />
 
@@ -40,6 +42,12 @@ function VendorMenu({ id }) {
             <h2 className="section-title">Menu: {vendor.name}</h2>
             <p className="muted">{vendor.location}</p>
             <ShopHours vendor={vendor} />
+            {vendor.fromCache && (
+                <p className="cache-note">
+                    Saved copy from your last visit. Hours and sold-out items may have changed.
+                </p>
+            )}
+            {hoursNote && <p className="muted">{hoursNote}</p>}
             <MenuList items={items} />
             <ShopReviews shopId={vendor.id} vendorOwnerUid={vendor.ownerUid ?? null} />
         </section>

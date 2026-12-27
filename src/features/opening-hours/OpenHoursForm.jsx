@@ -8,10 +8,9 @@ function OpenHoursForm({ vendor }) {
     const [open, setOpen] = useState(vendor.openHours.open ?? '')
     const [close, setClose] = useState(vendor.openHours.close ?? '')
     const [message, setMessage] = useState('')
-    const [saving, setSaving] = useState(false)
     const [error, setError] = useState('')
 
-    async function handleSubmit(event) {
+    function handleSubmit(event) {
         event.preventDefault()
         setMessage('')
         setError('')
@@ -25,16 +24,10 @@ function OpenHoursForm({ vendor }) {
             return
         }
 
-        setSaving(true)
-
-        try {
-            await saveOpenHours(vendor.id, open, close)
-            setMessage('Opening hours saved.')
-        } catch (err) {
-            setError(`Could not save. ${err.message}`)
-        } finally {
-            setSaving(false)
-        }
+        // No await: offline, it would wait until the phone reconnects.
+        saveOpenHours(vendor.id, open, close)
+            .then(() => setMessage('Opening hours saved.'))
+            .catch((err) => setError(`Could not save. ${err.message}`))
     }
 
     return (
@@ -48,10 +41,9 @@ function OpenHoursForm({ vendor }) {
             <input id="close-time" type="time" value={close} onChange={(e) => setClose(e.target.value)} />
 
             {error && <p className="field-error" role="alert">{error}</p>}
-            {message && <p role="status">{message}</p>}
-            <button type="submit" className="btn" disabled={saving}>
-                {saving ? 'Saving…' : 'Save Changes'}
-            </button>
+            {message && !vendor.pending && <p role="status">{message}</p>}
+            {vendor.pending && <p className="pending-note" role="status">Waiting to send</p>}
+            <button type="submit" className="btn">Save Changes</button>
         </form>
     )
 }

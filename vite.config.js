@@ -39,6 +39,11 @@ export default defineConfig({
         runtimeCaching: [
           // One slot per member: paste your route under your own line.
           // ── Feature: Opening hours and sold out · owner 2415845 ──
+          {
+            urlPattern: ({ url }) => url.pathname === '/data/opening-hours.json',
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'opening-hours-data' },
+          },
 
           // ── Feature: Ratings and reviews · owner 2410063 ──
 
