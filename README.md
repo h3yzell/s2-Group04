@@ -1,4 +1,4 @@
-# s2-XORed · Section 2 · Group 04
+# s2-Group04 · Section 2 · Group 04
 CampusEats for IIUM: one app, every member's shop.
 Live: https://s2-xored.web.app
 
@@ -28,17 +28,17 @@ Live: https://s2-xored.web.app
 |---|---|---|---|
 | App shell (HTML, JS, CSS, icons) | Precache | Precache | Setup lead |
 | Page URLs (/vendor/:id, /orders) | navigateFallback | index.html | Setup lead |
-| Favourites data | favourites-data | StaleWhileRevalidate | 2417035 |
-| Favourites screen | Firestore cache | Saved copy, toggles queued | 2417035 |
 | /__/auth/ (Google sign-in) | Denylist | Network only | Setup lead |
 | Menu photos | menu-images | CacheFirst | Setup lead |
 | Firestore data | Firestore cache | Cached reads, queued writes | Setup lead |
 | Opening hours note (/data/opening-hours.json) | opening-hours-data | StaleWhileRevalidate | 2415845 |
 | Opening hours and sold out screens (/vendor/:id, /dashboard) | Firestore cache | Saved copy with a note; changes queued, shown as "Waiting to send" | 2415845 |
+| Favourites data | favourites-data | StaleWhileRevalidate | 2417035 |
+| Favourites screen | Firestore cache | Saved copy, toggles queued | 2417035 |
 <!-- Each member adds 2 rows: their route, and their screen. -->
 
 ## Run it
-1. git clone https://github.com/h3yzell/s2-XORed.git  && cd s2-XORed
+1. git clone https://github.com/h3yzell/s2-Group04.git && cd s2-Group04
 2. npm install
 3. Create .env.local with the VITE_FIREBASE_* keys (from the group chat, never on GitHub)
 4. npm run dev
