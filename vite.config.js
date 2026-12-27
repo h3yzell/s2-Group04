@@ -43,6 +43,15 @@ export default defineConfig({
           // ── Feature: Ratings and reviews · owner 2410063 ──
 
           // ── Feature: Favourites · owner 2417035 ──
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/favourites'),
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'favourites-cache',
+              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 7 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
 
           // ── Feature: Promotions · owner 2410997 ──
 
