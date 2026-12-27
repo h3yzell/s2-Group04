@@ -4,13 +4,28 @@
 
 
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useFavourites } from './useFavourites'
 import { auth } from '../../firebase.js'
 
 function Favourites() {
-  const { favourites, loading, toggleFav, isFav } = useFavourites()
+  const { favourites, loading, fromCache, pending, toggleFav, isFav } = useFavourites()
+  const [copy, setCopy] = useState({
+    emptyTip: 'Explore vendors and menu items on CampusEats, then tap the heart icon to save your top picks here!',
+    offlineNote: 'Saved copy from your last visit.',
+  })
+
+  useEffect(() => {
+    fetch('/data/favourites.json')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.emptyTip || data?.offlineNote) {
+          setCopy((prev) => ({ ...prev, ...data }))
+        }
+      })
+      .catch(() => {})
+  }, [])
 
   // Separate vendors and items
   const vendors = favourites.filter(f => f.type === 'vendor')
@@ -67,6 +82,9 @@ function Favourites() {
     <section style={{ maxWidth: '960px', margin: '0 auto' }}>
       <h2 style={{ margin: '2rem 0 1rem' }}>My Favourites</h2>
 
+      {fromCache && <p className="cache-note">{copy.offlineNote}</p>}
+      {pending && <small className="pending-note">Waiting to send</small>}
+
       {loading && <p>Loading favourites…</p>}
 
       {!loading && !auth.currentUser && (
@@ -79,7 +97,7 @@ function Favourites() {
           <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>♡</div>
           <h3>No favourites added yet</h3>
           <p style={{ color: '#616e7c', margin: '0.5rem 0' }}>
-            Explore vendors and menu items on CampusEats, then tap the heart icon to save your top picks here!
+            {copy.emptyTip}
           </p>
           <Link to="/" style={{
             display: 'inline-block',
