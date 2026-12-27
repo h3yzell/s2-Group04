@@ -28,6 +28,8 @@ Live: https://s2-xored.web.app
 |---|---|---|---|
 | App shell (HTML, JS, CSS, icons) | Precache | Precache | Setup lead |
 | Page URLs (/vendor/:id, /orders) | navigateFallback | index.html | Setup lead |
+| Favourites data | favourites-data | StaleWhileRevalidate | 2417035 |
+| Favourites screen | Firestore cache | Saved copy, toggles queued | 2417035 |
 | /__/auth/ (Google sign-in) | Denylist | Network only | Setup lead |
 | Menu photos | menu-images | CacheFirst | Setup lead |
 | Firestore data | Firestore cache | Cached reads, queued writes | Setup lead |

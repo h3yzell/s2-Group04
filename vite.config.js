@@ -38,6 +38,7 @@ export default defineConfig({
         // The FIRST route that matches wins, so member routes come first.
         runtimeCaching: [
           // One slot per member: paste your route under your own line.
+
           // ── Feature: Opening hours and sold out · owner 2415845 ──
           {
             urlPattern: ({ url }) => url.pathname === '/data/opening-hours.json',
@@ -49,13 +50,9 @@ export default defineConfig({
 
           // ── Feature: Favourites · owner 2417035 ──
           {
-            urlPattern: ({ url }) => url.pathname.startsWith('/favourites'),
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'favourites-cache',
-              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 7 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
+            urlPattern: ({ url }) => url.pathname === '/data/favourites.json',
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'favourites-data' },
           },
 
           // ── Feature: Promotions · owner 2410997 ──
