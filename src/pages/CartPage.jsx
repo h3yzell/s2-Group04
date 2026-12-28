@@ -11,6 +11,7 @@ import PromoCodeInput from '../features/promotions/PromoCodeInput.jsx'
 import AlreadyRedeemedDialog from '../features/promotions/AlreadyRedeemDialog.jsx'
 import { hasRedeemed } from '../features/promotions/promoService.js'
 import { discountFor, eligibleSubtotal } from '../features/promotions/promoUtils.js'
+import PromoTerms from '../features/promotions/PromoTerms.jsx'
 
 
 function CartPage() {
@@ -78,7 +79,7 @@ function CartPage() {
                     </ul>
                     <PromoCodeInput vendorIds={vendorIds} promo={promo} discount={discount} disabled={placing}
                         onApply={setPromo} onRemove={() => setPromo(null)}
-                        onAlreadyRedeemed={() => setShowRedeemed(true)} />
+                        onAlreadyRedeemed={() => setShowRedeemed(true)} /><PromoTerms />
                     {discount > 0 && <p className="muted">Subtotal: RM {total.toFixed(2)}</p>}
                     {discount > 0 && <p className="muted">Promo {promo.code}: −RM {discount.toFixed(2)}</p>}
                      <p className="cart-total">Total: RM {payable.toFixed(2)}</p>

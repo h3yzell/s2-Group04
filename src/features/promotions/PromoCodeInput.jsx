@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useAuth } from "../../hooks/useAuth.js";
 import { findPromo } from "./promoService.js";
 import { describePromo } from "./promoUtils.js";
+import { useOnlineStatus } from "../../hooks/useOnlineStatus.js";
 
 function PromoCodeInput({
   vendorIds,
@@ -15,9 +16,11 @@ function PromoCodeInput({
   onAlreadyRedeemed,
 }) {
   const { user } = useAuth();
+  const online = useOnlineStatus();
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  
 
   async function handleApply(event) {
     event.preventDefault();
@@ -83,7 +86,7 @@ function PromoCodeInput({
         <button
           type="submit"
           className="btn"
-          disabled={busy || disabled || !code.trim()}
+          disabled={busy || disabled || !online || !code.trim()}
         >
           {busy ? "Checking…" : "Apply"}
         </button>

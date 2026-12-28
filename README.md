@@ -33,8 +33,11 @@ Live: https://s2-xored.web.app
 | Firestore data | Firestore cache | Cached reads, queued writes | Setup lead |
 | Opening hours note (/data/opening-hours.json) | opening-hours-data | StaleWhileRevalidate | 2415845 |
 | Opening hours and sold out screens (/vendor/:id, /dashboard) | Firestore cache | Saved copy with a note; changes queued, shown as "Waiting to send" | 2415845 |
+
 | Favourites data | favourites-data | StaleWhileRevalidate | 2417035 |
 | Favourites screen | Firestore cache | Saved copy, toggles queued | 2417035 |
+| Promotions data | promotions-data | StaleWhileRevalidate | 2410997 |
+| Promotions screen | Firestore cache | Saved codes; applying a code needs a connection | 2410997 |
 <!-- Each member adds 2 rows: their route, and their screen. -->
 
 ## Run it
