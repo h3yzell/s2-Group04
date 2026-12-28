@@ -56,7 +56,15 @@ export default defineConfig({
           },
 
           // ── Feature: Promotions · owner 2410997 ──
-
+         {
+            urlPattern: ({ url }) => url.pathname === '/data/promos.json',
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'promotions-data',
+              expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 7 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
           // ── Feature: Allergen and halal info · owner 2410233 ──
           {
             urlPattern: ({ url }) => url.pathname.includes('/allergens'),

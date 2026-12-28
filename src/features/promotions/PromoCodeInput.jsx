@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useAuth } from "../../hooks/useAuth.js";
 import { findPromo } from "./promoService.js";
 import { describePromo } from "./promoUtils.js";
+import { useOnlineStatus } from "../../hooks/useOnlineStatus.js";
 
 function PromoCodeInput({
   vendorIds,
@@ -15,9 +16,16 @@ function PromoCodeInput({
   onAlreadyRedeemed,
 }) {
   const { user } = useAuth();
-  const [code, setCode] = useState("");
+  const online = useOnlineStatus();
+  const DRAFT_KEY = "campuseats-promo-draft";
+  const [code, setCode] = useState(() => sessionStorage.getItem(DRAFT_KEY) ?? "");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  
+  function handleChange(event) {
+    setCode(event.target.value);
+    sessionStorage.setItem(DRAFT_KEY, event.target.value);
+  }
 
   async function handleApply(event) {
     event.preventDefault();
@@ -25,6 +33,7 @@ function PromoCodeInput({
     setBusy(true);
     try {
       onApply(await findPromo(code, user.uid, vendorIds));
+      sessionStorage.removeItem(DRAFT_KEY);
       setCode("");
     } catch (err) {
       if (err.reason === "already-redeemed")
@@ -76,14 +85,14 @@ function PromoCodeInput({
         <input
           id="promo"
           value={code}
-          onChange={(e) => setCode(e.target.value)}
+          onChange={handleChange}
           placeholder="Enter code"
           autoComplete="off"
         />
         <button
           type="submit"
           className="btn"
-          disabled={busy || disabled || !code.trim()}
+          disabled={busy || disabled || !online || !code.trim()}
         >
           {busy ? "Checking…" : "Apply"}
         </button>
