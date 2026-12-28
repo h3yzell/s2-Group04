@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
 import { useCart } from '../hooks/useCart.js'
+import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
 import CartItem from '../components/CartItem.jsx'
 import CheckoutForm from '../components/CheckoutForm.jsx'
 import { placeOrders } from '../services/orders.js'
@@ -9,14 +10,17 @@ import SoldOutNotice from '../features/opening-hours/SoldOutNotice.jsx'
 import { useSoldOutInCart } from '../features/opening-hours/useSoldOutInCart.js'
 import PromoCodeInput from '../features/promotions/PromoCodeInput.jsx'
 import AlreadyRedeemedDialog from '../features/promotions/AlreadyRedeemDialog.jsx'
-import { hasRedeemed } from '../features/promotions/promoService.js'
-import { discountFor, eligibleSubtotal } from '../features/promotions/promoUtils.js'
 import PromoTerms from '../features/promotions/PromoTerms.jsx'
+import { findPromo, hasRedeemed } from '../features/promotions/promoService.js'
+import { discountFor, eligibleSubtotal } from '../features/promotions/promoUtils.js'
 
+const PROMO_KEY = 'campuseats-promo-code'
+const DRAFT_KEY = 'campuseats-promo-draft'
 
 function CartPage() {
     const { cart, total, changeQty, removeFromCart, clearCart } = useCart()
     const { user } = useAuth()
+    const online = useOnlineStatus()
     const navigate = useNavigate()
     const [error, setError] = useState('')
     const [placing, setPlacing] = useState(false)
@@ -25,8 +29,29 @@ function CartPage() {
     const soldOutItems = useSoldOutInCart(cart)
 
     const vendorIds = [...new Set(cart.map((line) => line.item.vendorId).filter(Boolean))]
+    const vendorKey = vendorIds.join(',')
     const discount = promo ? discountFor(promo, eligibleSubtotal(cart, promo.vendorId)) : 0
     const payable = Math.max(0, total - discount)
+
+    function applyPromo(found) {
+        setPromo(found)
+        sessionStorage.setItem(PROMO_KEY, found.code)
+    }
+
+    function clearPromo() {
+        setPromo(null)
+        sessionStorage.removeItem(PROMO_KEY)
+    }
+
+    useEffect(() => {
+        const saved = sessionStorage.getItem(PROMO_KEY)
+        if (!saved || !vendorKey || !online) return
+        let cancelled = false
+        findPromo(saved, user.uid, vendorKey.split(','))
+            .then((found) => { if (!cancelled) setPromo(found) })
+            .catch((err) => { if (err.reason) sessionStorage.removeItem(PROMO_KEY) })
+        return () => { cancelled = true }
+    }, [vendorKey, user.uid, online])
 
     async function handlePlaceOrder(details) {
         if (placing) return
@@ -38,16 +63,18 @@ function CartPage() {
         setPlacing(true)
         try {
             await placeOrders(user, cart, details, promo)
+            sessionStorage.removeItem(PROMO_KEY)
+            sessionStorage.removeItem(DRAFT_KEY)
             clearCart()
             navigate('/orders')
         } catch (error) {
-             const usedAlready = error.reason === 'already-redeemed'
+            const usedAlready = error.reason === 'already-redeemed'
                 || (promo && error.code === 'permission-denied' && await hasRedeemed(promo, user.uid).catch(() => false))
             if (usedAlready) {
-                setPromo(null)
+                clearPromo()
                 setShowRedeemed(true)
             } else if (error.reason) {
-                setPromo(null)
+                clearPromo()
                 setError(error.message)
             } else {
                 setError(`Could not place the order. ${error.message}`)
@@ -78,16 +105,17 @@ function CartPage() {
                         ))}
                     </ul>
                     <PromoCodeInput vendorIds={vendorIds} promo={promo} discount={discount} disabled={placing}
-                        onApply={setPromo} onRemove={() => setPromo(null)}
-                        onAlreadyRedeemed={() => setShowRedeemed(true)} /><PromoTerms />
+                        onApply={applyPromo} onRemove={clearPromo}
+                        onAlreadyRedeemed={() => setShowRedeemed(true)} />
+                    <PromoTerms />
                     {discount > 0 && <p className="muted">Subtotal: RM {total.toFixed(2)}</p>}
                     {discount > 0 && <p className="muted">Promo {promo.code}: −RM {discount.toFixed(2)}</p>}
-                     <p className="cart-total">Total: RM {payable.toFixed(2)}</p>
+                    <p className="cart-total">Total: RM {payable.toFixed(2)}</p>
                 </div>
                 <CheckoutForm defaultName={user.displayName ?? ''} onPlaceOrder={handlePlaceOrder}
                     placing={placing} error={error} />
             </div>
-             <AlreadyRedeemedDialog open={showRedeemed} onClose={() => setShowRedeemed(false)} />
+            <AlreadyRedeemedDialog open={showRedeemed} onClose={() => setShowRedeemed(false)} />
         </>
     )
 }

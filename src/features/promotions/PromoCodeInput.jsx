@@ -17,10 +17,15 @@ function PromoCodeInput({
 }) {
   const { user } = useAuth();
   const online = useOnlineStatus();
-  const [code, setCode] = useState("");
+  const DRAFT_KEY = "campuseats-promo-draft";
+  const [code, setCode] = useState(() => sessionStorage.getItem(DRAFT_KEY) ?? "");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   
+  function handleChange(event) {
+    setCode(event.target.value);
+    sessionStorage.setItem(DRAFT_KEY, event.target.value);
+  }
 
   async function handleApply(event) {
     event.preventDefault();
@@ -28,6 +33,7 @@ function PromoCodeInput({
     setBusy(true);
     try {
       onApply(await findPromo(code, user.uid, vendorIds));
+      sessionStorage.removeItem(DRAFT_KEY);
       setCode("");
     } catch (err) {
       if (err.reason === "already-redeemed")
@@ -79,7 +85,7 @@ function PromoCodeInput({
         <input
           id="promo"
           value={code}
-          onChange={(e) => setCode(e.target.value)}
+          onChange={handleChange}
           placeholder="Enter code"
           autoComplete="off"
         />
