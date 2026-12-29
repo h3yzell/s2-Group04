@@ -22,6 +22,7 @@ function VendorReviewsPanel({ shopId }) {
     reviews,
     loading,
     error,
+    hasSyncedShop,
     isOnline,
     showOfflineBanner,
     reviewsMeta,
@@ -44,8 +45,9 @@ function VendorReviewsPanel({ shopId }) {
   }
 
   const summary = getReviewSummary(reviews)
-  const showOfflineUnavailable = !isOnline && (loading || reviews.length === 0)
-  const isReconnectingEmpty = isOnline && showOfflineBanner && reviews.length === 0
+  const hasCachedData = reviews.length > 0 || hasSyncedShop
+  const showOfflineUnavailable = !isOnline && (loading || !hasCachedData)
+  const isReconnectingEmpty = isOnline && showOfflineBanner && !hasCachedData
   const showSummary = !loading && !error && !showOfflineUnavailable && !isReconnectingEmpty
 
   function startReply(review) {
@@ -106,7 +108,7 @@ function VendorReviewsPanel({ shopId }) {
         isOnline={isOnline}
         showOfflineBanner={showOfflineBanner}
         offlineNote={reviewsMeta?.offlineNote}
-        hasCachedReviews={reviews.length > 0}
+        hasCachedReviews={hasCachedData}
       />
 
       <SyncErrorAlert message={syncError} onDismiss={() => setSyncError(null)} />
@@ -128,7 +130,7 @@ function VendorReviewsPanel({ shopId }) {
         </div>
       )}
 
-      {!loading && !error && isOnline && !showOfflineBanner && reviews.length === 0 && (
+      {!loading && !error && !showOfflineUnavailable && !isReconnectingEmpty && reviews.length === 0 && (
         <div className="card" style={{ marginTop: '0.75rem' }}>
           <p className="muted" style={{ margin: 0 }}>
             No customer reviews for your shop yet.

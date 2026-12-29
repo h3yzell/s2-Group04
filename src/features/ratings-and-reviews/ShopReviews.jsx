@@ -171,6 +171,7 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
     reviews,
     loading,
     error,
+    hasSyncedShop,
     isOnline,
     showOfflineBanner,
     reviewsMeta,
@@ -201,8 +202,9 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
   const isAdmin = role === 'admin'
   const summary = getReviewSummary(reviews)
   const myReview = user ? reviews.find((review) => review.studentUid === user.uid) : null
-  const showOfflineUnavailable = !isOnline && (loading || reviews.length === 0)
-  const isReconnectingEmpty = isOnline && showOfflineBanner && reviews.length === 0
+  const hasCachedData = reviews.length > 0 || hasSyncedShop
+  const showOfflineUnavailable = !isOnline && (loading || !hasCachedData)
+  const isReconnectingEmpty = isOnline && showOfflineBanner && !hasCachedData
   const showSummary = !loading && !error && !showOfflineUnavailable && !isReconnectingEmpty
 
   function handleCreate({ rating, comment }) {
@@ -268,7 +270,7 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
         isOnline={isOnline}
         showOfflineBanner={showOfflineBanner}
         offlineNote={reviewsMeta?.offlineNote}
-        hasCachedReviews={reviews.length > 0}
+        hasCachedReviews={hasCachedData}
       />
 
       {!user && (
@@ -320,7 +322,7 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
         </p>
       )}
 
-      {!loading && !error && isOnline && !showOfflineBanner && reviews.length === 0 && (
+      {!loading && !error && !showOfflineUnavailable && !isReconnectingEmpty && reviews.length === 0 && (
         <p className="muted" style={{ marginTop: '0.75rem' }}>
           Be the first to review this shop!
         </p>
