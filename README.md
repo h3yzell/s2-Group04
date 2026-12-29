@@ -17,7 +17,7 @@ Live: https://s2-xored.web.app
 | Feature | Problem it solves (who it helps) | Screen / route | Firestore data | Offline strategy |
 |---------|----------------------------------|----------------|----------------|------------------|
 | Opening hours and sold out | Vendors set their hours and mark items sold out. Students see both live, so they don't order from the wrong menu | / & /vendor/:id (students), /dashboard (vendors), /cart (checkout check) | vendors (`openHours`: `{ open, close }`), vendors/{shopId}/menu (`soldOut`) | Stale-While-Revalidate (hours note); Firestore cache (hours, sold out) |
-| Ratings and reviews | Students rate and review shops; vendors reply to feedback | /vendor/:id & /dashboard | reviews (`shopId`, `studentUid`, `rating`, `comment`, `vendorReply`) | Stale-While-Revalidate |
+| Ratings and reviews | Students rate and review shops; vendors reply to feedback | /vendor/:id & /dashboard | reviews (`shopId`, `studentUid`, `rating`, `comment`, `vendorReply`) | Stale-While-Revalidate (review guidelines); Firestore cache + optimistic offline queue |
 | Promotions | Vendors creates promo codes to offer students with cheaper meals while creates oppurtunity for vendors in sales marketing | /dashboard , /cart | vendors/{shopId}/promos , vendors/{shopId}/promos/{code}/redemptions (`uid`, `redeemedAt`), orders (`promoCode`, `discount`, `subtotal`) | Network First (planned for v1.1) |
 | Favourites | Students save their favourite vendors and menu items for quick access across devices | /, /vendor/:id, /favourites | users/{uid}/favourites/list (`items`) | Stale-While-Revalidate (planned for v1.1) |
 | Allergen and halal info | Students filter out allergens or filter by halal status; vendors set item dietary info | /vendor/:id & vendor menu manager | vendors/{shopId}/menu (`allergens`, `halalStatus`) | — |
@@ -33,6 +33,8 @@ Live: https://s2-xored.web.app
 | Firestore data | Firestore cache | Cached reads, queued writes | Setup lead |
 | Opening hours note (/data/opening-hours.json) | opening-hours-data | StaleWhileRevalidate | 2415845 |
 | Opening hours and sold out screens (/vendor/:id, /dashboard) | Firestore cache | Saved copy with a note; changes queued, shown as "Waiting to send" | 2415845 |
+| Reviews data (/data/reviews.json) | reviews-data | StaleWhileRevalidate | 2410063 |
+| Ratings and reviews (/vendor/:id, /dashboard) | Firestore cache | Saved reviews with sync status; create/edit/delete/reply queued with "Pending sync" and rollback error alert | 2410063 |
 | Favourites data | favourites-data | StaleWhileRevalidate | 2417035 |
 | Favourites screen | Firestore cache | Saved copy, toggles queued | 2417035 |
 | Promotions data | promotions-data | StaleWhileRevalidate | 2410997 |
