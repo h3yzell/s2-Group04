@@ -30,7 +30,7 @@ Each group member logs their own AI usage entries under their matric number.
 - **How I verified it:**
   - Ran `npm run lint` (0 warnings, 0 errors across 78 files) and `npm run build` (built app and generated `dist/sw.js` cleanly with PWA v2.0.0).
   - Ran an independent code review over the branch diff to verify edge cases, repository hygiene, and AC-1 through AC-9 coverage.
-  - Verified AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, and AC-8 live against `npm run preview` (`http://localhost:4173/`) in Chrome with DevTools network offline/online emulation, which caught and resolved a 0-review offline cache edge case (`hasSyncedShop` tracking in `useShopReviews.js`). AC-7 (vendor reply offline) and AC-9 (cross-profile admin delete rollback) remain for group testing with vendor/admin sessions.
+  - Verified AC-1 through AC-8 live against `npm run preview` (`http://localhost:4173/`) in Chrome with DevTools network offline/online emulation (student and vendor `2410063` sessions), which caught and resolved a 0-review offline cache edge case (`hasSyncedShop` tracking in `useShopReviews.js`). AC-9 (cross-profile admin delete rollback alert) remains for group testing with a second browser profile.
 
 ---
 
