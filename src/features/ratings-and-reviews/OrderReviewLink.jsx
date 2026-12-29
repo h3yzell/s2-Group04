@@ -4,7 +4,7 @@
 import { Link } from 'react-router'
 
 function OrderReviewLink({ order }) {
-  if (order.status !== 'Collected' || !order.vendorId) return null
+  if (!order || order.status !== 'Collected' || !order.vendorId) return null
 
   return (
     <div className="order-actions">

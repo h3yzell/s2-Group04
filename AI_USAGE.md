@@ -16,6 +16,22 @@ Each group member logs their own AI usage entries under their matric number.
   - Ran `npm run lint` and `npm run build` with zero warnings or errors.
   - Deployed `firestore.rules` and tested the feature end-to-end in the app as a student (submitting a review on `2410063-bubur-bakar` from both `/vendor/:id` and the **Leave a review** link on a collected order in `/orders`) and checked the saved document in Firestore.
 
+### Week 11 (v1.1 — Ratings and reviews offline support)
+- **Tool:** Antigravity (AI coding assistant)
+- **What I used it for:**
+  - Added static review metadata in `public/data/reviews.json` and the `reviews-data` Workbox `StaleWhileRevalidate` route in `vite.config.js` under the `2410063` slot.
+  - Updated `src/features/ratings-and-reviews/` for offline-first behavior:
+    - `reviewsService.js`: enabled `{ includeMetadataChanges: true }` on `onSnapshot`, surfaced per-review `hasPendingWrites`, stabilized missing-timestamp sorting with `Number.MAX_SAFE_INTEGER`, added `validateReplyInput` and `formatReviewSyncError`, and removed `async` from `addReview`, `updateReview`, and `replyToReview` so validation throws synchronously while callers handle the write promise.
+    - `useShopReviews.js`: feature-local hook reusing the shared `src/hooks/useOnlineStatus.js` to track offline/reconnecting cache status, fetch `/data/reviews.json`, and provide an in-app `retry()` handler.
+    - `OfflineStatus.jsx`: added `ReviewsOfflineBanner` (using `.cache-note` to complement the global `OfflineBanner`), `PendingSyncBadge` (`.pending-badge`), and dismissible `SyncErrorAlert` (`.card.error`).
+    - `ShopReviews.jsx`, `VendorReviewsPanel.jsx`, and `OrderReviewLink.jsx`: switched to non-blocking optimistic mutations (no hung `"Saving..."` buttons), immediate offline-unavailable messaging instead of spinners or false empty states, deferred rejection alerts with rollback, offline-safe retry, and defensive guard in `OrderReviewLink`.
+  - Updated `README.md` (`Features` row and two `Offline behaviour (v1.1)` rows for `2410063`).
+  - Note: `src/firebase.js` persistent local cache (`persistentLocalCache` + `persistentMultipleTabManager`) and the global `OfflineBanner` were already merged on `main` (PR #21), so `src/firebase.js` did not need to be modified.
+- **How I verified it:**
+  - Ran `npm run lint` (0 warnings, 0 errors across 78 files) and `npm run build` (built app and generated `dist/sw.js` cleanly with PWA v2.0.0).
+  - Ran an independent code review over the branch diff to verify edge cases, repository hygiene, and AC-1 through AC-9 coverage.
+  - Verified AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, and AC-8 live against `npm run preview` (`http://localhost:4173/`) in Chrome with DevTools network offline/online emulation, which caught and resolved a 0-review offline cache edge case (`hasSyncedShop` tracking in `useShopReviews.js`). AC-7 (vendor reply offline) and AC-9 (cross-profile admin delete rollback) remain for group testing with vendor/admin sessions.
+
 ---
 
 ## 2415845
