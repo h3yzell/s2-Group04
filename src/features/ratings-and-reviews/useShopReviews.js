@@ -16,15 +16,19 @@ export function useShopReviews(shopId) {
   const [reviewsMeta, setReviewsMeta] = useState(null)
 
   useEffect(() => {
-    if (!isOnline) setWasOffline(true)
-  }, [isOnline])
+    if (!isOnline) {
+      setWasOffline(true)
+    } else if (!fromCache) {
+      setWasOffline(false)
+    }
+  }, [isOnline, fromCache])
 
   useEffect(() => {
     let cancelled = false
     fetch('/data/reviews.json')
-      .then((res) => res.json())
+      .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (!cancelled) setReviewsMeta(data)
+        if (!cancelled && data) setReviewsMeta(data)
       })
       .catch(() => {})
     return () => {
@@ -34,6 +38,8 @@ export function useShopReviews(shopId) {
 
   useEffect(() => {
     if (shopId == null) return
+    setReviews([])
+    setFromCache(false)
     setLoading(true)
     setError(null)
 

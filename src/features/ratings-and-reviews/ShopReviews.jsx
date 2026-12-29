@@ -122,6 +122,7 @@ function VendorReplyForm({ review, onDone, onSyncError }) {
     }
 
     promise.catch((err) => onSyncError(formatReviewSyncError('reply', err)))
+    onSyncError(null)
     onDone()
   }
 
@@ -201,21 +202,26 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
   const summary = getReviewSummary(reviews)
   const myReview = user ? reviews.find((review) => review.studentUid === user.uid) : null
   const showOfflineUnavailable = !isOnline && (loading || reviews.length === 0)
+  const isReconnectingEmpty = isOnline && showOfflineBanner && reviews.length === 0
+  const showSummary = !loading && !error && !showOfflineUnavailable && !isReconnectingEmpty
 
   function handleCreate({ rating, comment }) {
     const studentName =
       profile?.name || user.displayName || user.email?.split('@')[0] || 'Student'
-    return addReview({
+    const promise = addReview({
       shopId,
       studentUid: user.uid,
       studentName,
       rating,
       comment,
     })
+    setSyncError(null)
+    return promise
   }
 
   function handleUpdate(reviewId, { rating, comment }) {
     const promise = updateReview(reviewId, { rating, comment })
+    setSyncError(null)
     setEditingId(null)
     return promise
   }
@@ -243,7 +249,7 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
         <h3 id="reviews-heading" className="section-title" style={{ margin: 0 }}>
           Ratings &amp; Reviews
         </h3>
-        {!loading && (
+        {showSummary && (
           <p className="muted" style={{ margin: 0 }}>
             {summary.count > 0 ? (
               <>
@@ -262,6 +268,7 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
         isOnline={isOnline}
         showOfflineBanner={showOfflineBanner}
         offlineNote={reviewsMeta?.offlineNote}
+        hasCachedReviews={reviews.length > 0}
       />
 
       {!user && (
@@ -280,7 +287,7 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
         </div>
       )}
 
-      {!loading && !error && user && !isShopOwner && !myReview && (
+      {!loading && !error && !showOfflineUnavailable && !isReconnectingEmpty && user && !isShopOwner && !myReview && (
         <div className="card" style={{ marginTop: '0.75rem' }}>
           <h3>Write a review</h3>
           {reviewsMeta?.guidelines && (
@@ -313,7 +320,7 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
         </p>
       )}
 
-      {!loading && !error && isOnline && reviews.length === 0 && (
+      {!loading && !error && isOnline && !showOfflineBanner && reviews.length === 0 && (
         <p className="muted" style={{ marginTop: '0.75rem' }}>
           Be the first to review this shop!
         </p>

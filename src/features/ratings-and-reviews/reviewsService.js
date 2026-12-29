@@ -31,7 +31,8 @@ export function subscribeToShopReviews(shopId, onData, onError) {
         id: entry.id,
         hasPendingWrites: entry.metadata.hasPendingWrites,
       }))
-      const at = (r) => r.createdAt?.toMillis?.() ?? Number.MAX_SAFE_INTEGER
+      const at = (r) =>
+        r.createdAt?.toMillis?.() ?? (r.hasPendingWrites ? Number.MAX_SAFE_INTEGER : 0)
       reviews.sort((a, b) => at(b) - at(a))
       onData({
         reviews,

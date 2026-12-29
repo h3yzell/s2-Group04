@@ -45,6 +45,8 @@ function VendorReviewsPanel({ shopId }) {
 
   const summary = getReviewSummary(reviews)
   const showOfflineUnavailable = !isOnline && (loading || reviews.length === 0)
+  const isReconnectingEmpty = isOnline && showOfflineBanner && reviews.length === 0
+  const showSummary = !loading && !error && !showOfflineUnavailable && !isReconnectingEmpty
 
   function startReply(review) {
     setReplyingId(review.id)
@@ -65,6 +67,7 @@ function VendorReviewsPanel({ shopId }) {
     }
 
     promise.catch((err) => reportSyncError(formatReviewSyncError('reply', err)))
+    setSyncError(null)
     setReplyingId(null)
     setReplyText('')
   }
@@ -84,7 +87,7 @@ function VendorReviewsPanel({ shopId }) {
         <h3 className="section-title" style={{ margin: 0 }}>
           Customer reviews
         </h3>
-        {!loading && (
+        {showSummary && (
           <p className="muted" style={{ margin: 0 }}>
             {summary.count > 0 ? (
               <>
@@ -103,6 +106,7 @@ function VendorReviewsPanel({ shopId }) {
         isOnline={isOnline}
         showOfflineBanner={showOfflineBanner}
         offlineNote={reviewsMeta?.offlineNote}
+        hasCachedReviews={reviews.length > 0}
       />
 
       <SyncErrorAlert message={syncError} onDismiss={() => setSyncError(null)} />
@@ -124,7 +128,7 @@ function VendorReviewsPanel({ shopId }) {
         </div>
       )}
 
-      {!loading && !error && isOnline && reviews.length === 0 && (
+      {!loading && !error && isOnline && !showOfflineBanner && reviews.length === 0 && (
         <div className="card" style={{ marginTop: '0.75rem' }}>
           <p className="muted" style={{ margin: 0 }}>
             No customer reviews for your shop yet.

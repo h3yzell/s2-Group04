@@ -1,14 +1,21 @@
 // Feature: ratings-and-reviews · owner 2410063
 // Inline offline/sync status indicators for shop and vendor review panels.
 
-export function ReviewsOfflineBanner({ isOnline, showOfflineBanner, offlineNote }) {
+export function ReviewsOfflineBanner({
+  isOnline,
+  showOfflineBanner,
+  offlineNote,
+  hasCachedReviews = true,
+}) {
   if (!showOfflineBanner) return null
+
+  const offlineMessage = hasCachedReviews
+    ? offlineNote || 'Showing saved reviews — new changes will sync when you reconnect.'
+    : "You're offline — new changes will sync when you reconnect."
 
   return (
     <p className="cache-note" role="status">
-      {isOnline
-        ? 'Back online — syncing latest reviews...'
-        : offlineNote || 'Showing saved reviews — new changes will sync when you reconnect.'}
+      {isOnline ? 'Back online — syncing latest reviews...' : offlineMessage}
     </p>
   )
 }
