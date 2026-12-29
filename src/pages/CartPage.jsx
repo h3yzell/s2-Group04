@@ -76,6 +76,9 @@ function CartPage() {
             } else if (error.reason) {
                 clearPromo()
                 setError(error.message)
+            } else if (promo && error.code === 'permission-denied') {
+                clearPromo()
+                setError("That promo code can't be used right now (it may be fully claimed). It was removed, so you can place the order without it.")
             } else {
                 setError(`Could not place the order. ${error.message}`)
             }

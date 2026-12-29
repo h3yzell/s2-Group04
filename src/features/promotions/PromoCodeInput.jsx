@@ -54,6 +54,7 @@ function PromoCodeInput({
       <div className="promo-applied">
         <p>
           <strong>{promo.code}</strong> · {describePromo(promo)}
+           {promo.description && <p className="muted">{promo.description}</p>}
         </p>
         {discount > 0 ? (
           <p className="muted">You save RM {discount.toFixed(2)}.</p>
