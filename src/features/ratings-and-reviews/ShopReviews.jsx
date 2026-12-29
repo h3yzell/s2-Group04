@@ -4,16 +4,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useAuth } from '../../hooks/useAuth.js'
-import { useSubscription } from '../../hooks/useSubscription.js'
 import { Loading, ErrorMessage } from '../../components/Status.jsx'
 import {
   addReview,
   deleteReview,
+  formatReviewSyncError,
   getReviewSummary,
   replyToReview,
-  subscribeToShopReviews,
   updateReview,
 } from './reviewsService.js'
+import { useShopReviews } from './useShopReviews.js'
+import {
+  PendingSyncBadge,
+  ReviewsOfflineBanner,
+  SyncErrorAlert,
+} from './OfflineStatus.jsx'
 import { StarDisplay, StarPicker } from './StarRating.jsx'
 
 function formatDate(timestamp) {
@@ -25,33 +30,42 @@ function formatDate(timestamp) {
   })
 }
 
-function ReviewForm({ initialRating = 5, initialComment = '', submitLabel, onSubmit, onCancel }) {
+function ReviewForm({
+  initialRating = 5,
+  initialComment = '',
+  submitLabel,
+  onSubmit,
+  onCancel,
+  onSyncError,
+}) {
   const [rating, setRating] = useState(initialRating)
   const [comment, setComment] = useState(initialComment)
-  const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState(null)
 
-  async function handleSubmit(event) {
+  function handleSubmit(event) {
     event.preventDefault()
     setFormError(null)
-    setSaving(true)
+
+    let promise
     try {
-      await onSubmit({ rating, comment })
-      if (!onCancel) {
-        setRating(5)
-        setComment('')
-      }
+      promise = onSubmit({ rating, comment })
     } catch (err) {
       setFormError(err.message)
-    } finally {
-      setSaving(false)
+      return
+    }
+
+    promise?.catch((err) => onSyncError(formatReviewSyncError('save', err)))
+
+    if (!onCancel) {
+      setRating(5)
+      setComment('')
     }
   }
 
   return (
     <form className="form" onSubmit={handleSubmit}>
       <label>Rating</label>
-      <StarPicker value={rating} onChange={setRating} disabled={saving} />
+      <StarPicker value={rating} onChange={setRating} />
 
       <label htmlFor="review-comment">Comment</label>
       <textarea
@@ -61,7 +75,6 @@ function ReviewForm({ initialRating = 5, initialComment = '', submitLabel, onSub
         placeholder="Share your experience with this shop..."
         value={comment}
         onChange={(event) => setComment(event.target.value)}
-        disabled={saving}
         style={{
           padding: '0.5rem',
           border: '1px solid #c5cbd3',
@@ -74,8 +87,8 @@ function ReviewForm({ initialRating = 5, initialComment = '', submitLabel, onSub
       {formError && <p className="field-error">{formError}</p>}
 
       <div className="order-actions">
-        <button type="submit" className="btn btn-small" disabled={saving}>
-          {saving ? 'Saving...' : submitLabel}
+        <button type="submit" className="btn btn-small">
+          {submitLabel}
         </button>
         {onCancel && (
           <button
@@ -83,7 +96,6 @@ function ReviewForm({ initialRating = 5, initialComment = '', submitLabel, onSub
             className="btn btn-outline btn-small"
             style={{ marginTop: 0 }}
             onClick={onCancel}
-            disabled={saving}
           >
             Cancel
           </button>
@@ -93,23 +105,24 @@ function ReviewForm({ initialRating = 5, initialComment = '', submitLabel, onSub
   )
 }
 
-function VendorReplyForm({ review, onDone }) {
+function VendorReplyForm({ review, onDone, onSyncError }) {
   const [replyText, setReplyText] = useState(review.vendorReply ?? '')
-  const [saving, setSaving] = useState(false)
   const [replyError, setReplyError] = useState(null)
 
-  async function handleSubmit(event) {
+  function handleSubmit(event) {
     event.preventDefault()
     setReplyError(null)
-    setSaving(true)
+
+    let promise
     try {
-      await replyToReview(review.id, replyText)
-      onDone()
+      promise = replyToReview(review.id, replyText)
     } catch (err) {
       setReplyError(err.message)
-    } finally {
-      setSaving(false)
+      return
     }
+
+    promise.catch((err) => onSyncError(formatReviewSyncError('reply', err)))
+    onDone()
   }
 
   return (
@@ -122,7 +135,6 @@ function VendorReplyForm({ review, onDone }) {
         placeholder="Write a reply to this customer (leave blank to clear)..."
         value={replyText}
         onChange={(event) => setReplyText(event.target.value)}
-        disabled={saving}
         style={{
           padding: '0.5rem',
           border: '1px solid #c5cbd3',
@@ -133,15 +145,14 @@ function VendorReplyForm({ review, onDone }) {
       />
       {replyError && <p className="field-error">{replyError}</p>}
       <div className="order-actions">
-        <button type="submit" className="btn btn-small" disabled={saving}>
-          {saving ? 'Saving...' : 'Save reply'}
+        <button type="submit" className="btn btn-small">
+          Save reply
         </button>
         <button
           type="button"
           className="btn btn-outline btn-small"
           style={{ marginTop: 0 }}
           onClick={onDone}
-          disabled={saving}
         >
           Cancel
         </button>
@@ -154,14 +165,26 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
   const { user, profile, role } = useAuth()
   const { hash } = useLocation()
   const sectionRef = useRef(null)
-  const { data: reviews, loading, error } = useSubscription(
-    subscribeToShopReviews,
-    [shopId],
-    [],
-  )
+  const mountedRef = useRef(true)
+  const {
+    reviews,
+    loading,
+    error,
+    isOnline,
+    showOfflineBanner,
+    reviewsMeta,
+    retry,
+  } = useShopReviews(shopId)
   const [editingId, setEditingId] = useState(null)
   const [replyingId, setReplyingId] = useState(null)
-  const [actionError, setActionError] = useState(null)
+  const [syncError, setSyncError] = useState(null)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
 
   useEffect(() => {
     if (hash === '#reviews' && sectionRef.current) {
@@ -169,15 +192,20 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
     }
   }, [hash, shopId])
 
+  function reportSyncError(message) {
+    if (mountedRef.current) setSyncError(message)
+  }
+
   const isShopOwner = Boolean(user && vendorOwnerUid && user.uid === vendorOwnerUid)
   const isAdmin = role === 'admin'
   const summary = getReviewSummary(reviews)
   const myReview = user ? reviews.find((review) => review.studentUid === user.uid) : null
+  const showOfflineUnavailable = !isOnline && (loading || reviews.length === 0)
 
-  async function handleCreate({ rating, comment }) {
+  function handleCreate({ rating, comment }) {
     const studentName =
       profile?.name || user.displayName || user.email?.split('@')[0] || 'Student'
-    await addReview({
+    return addReview({
       shopId,
       studentUid: user.uid,
       studentName,
@@ -186,19 +214,27 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
     })
   }
 
-  async function handleUpdate(reviewId, { rating, comment }) {
-    await updateReview(reviewId, { rating, comment })
+  function handleUpdate(reviewId, { rating, comment }) {
+    const promise = updateReview(reviewId, { rating, comment })
     setEditingId(null)
+    return promise
   }
 
-  async function handleDelete(reviewId) {
-    setActionError(null)
-    try {
-      await deleteReview(reviewId)
-      if (editingId === reviewId) setEditingId(null)
-    } catch (err) {
-      setActionError(err.message)
+  function handleDelete(reviewId) {
+    setSyncError(null)
+    if (editingId === reviewId) setEditingId(null)
+    deleteReview(reviewId).catch((err) =>
+      reportSyncError(formatReviewSyncError('delete', err)),
+    )
+  }
+
+  function handleRetry() {
+    if (!isOnline) {
+      setSyncError('You are offline. Reconnect to reload reviews.')
+      return
     }
+    setSyncError(null)
+    retry()
   }
 
   return (
@@ -222,6 +258,12 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
         )}
       </div>
 
+      <ReviewsOfflineBanner
+        isOnline={isOnline}
+        showOfflineBanner={showOfflineBanner}
+        offlineNote={reviewsMeta?.offlineNote}
+      />
+
       {!user && (
         <div className="card" style={{ marginTop: '0.75rem' }}>
           <p className="muted" style={{ margin: 0 }}>
@@ -241,26 +283,37 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
       {!loading && !error && user && !isShopOwner && !myReview && (
         <div className="card" style={{ marginTop: '0.75rem' }}>
           <h3>Write a review</h3>
-          <ReviewForm submitLabel="Post review" onSubmit={handleCreate} />
+          {reviewsMeta?.guidelines && (
+            <p className="muted" style={{ marginTop: 0, fontSize: '0.85rem' }}>
+              {reviewsMeta.guidelines}
+            </p>
+          )}
+          <ReviewForm
+            submitLabel="Post review"
+            onSubmit={handleCreate}
+            onSyncError={reportSyncError}
+          />
         </div>
       )}
 
-      {actionError && (
-        <div className="card error" role="alert" style={{ marginTop: '0.75rem' }}>
-          <p style={{ margin: 0 }}>{actionError}</p>
-        </div>
-      )}
+      <SyncErrorAlert message={syncError} onDismiss={() => setSyncError(null)} />
 
-      {loading && <Loading label="reviews" />}
+      {loading && isOnline && <Loading label="reviews" />}
       {error && (
         <ErrorMessage
           label="reviews"
           message={error}
-          onRetry={() => window.location.reload()}
+          onRetry={handleRetry}
         />
       )}
 
-      {!loading && !error && reviews.length === 0 && (
+      {!error && showOfflineUnavailable && (
+        <p className="muted" style={{ marginTop: '0.75rem' }}>
+          Reviews aren&apos;t available offline for this shop yet. Reconnect once to load them.
+        </p>
+      )}
+
+      {!loading && !error && isOnline && reviews.length === 0 && (
         <p className="muted" style={{ marginTop: '0.75rem' }}>
           Be the first to review this shop!
         </p>
@@ -282,6 +335,7 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
                     submitLabel="Update review"
                     onSubmit={(values) => handleUpdate(review.id, values)}
                     onCancel={() => setEditingId(null)}
+                    onSyncError={reportSyncError}
                   />
                 ) : (
                   <>
@@ -290,7 +344,10 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
                         <strong>{review.studentName}</strong>{' '}
                         <StarDisplay rating={review.rating} />
                       </div>
-                      <span className="muted">{formatDate(review.createdAt)}</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                        <PendingSyncBadge show={Boolean(review.hasPendingWrites)} />
+                        <span className="muted">{formatDate(review.createdAt)}</span>
+                      </div>
                     </div>
 
                     <p style={{ margin: '0.5rem 0 0' }}>{review.comment}</p>
@@ -315,6 +372,7 @@ function ShopReviews({ shopId, vendorOwnerUid }) {
                       <VendorReplyForm
                         review={review}
                         onDone={() => setReplyingId(null)}
+                        onSyncError={reportSyncError}
                       />
                     )}
 

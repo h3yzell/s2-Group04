@@ -24,15 +24,20 @@ export function subscribeToShopReviews(shopId, onData, onError) {
 
   return onSnapshot(
     reviewsQuery,
+    { includeMetadataChanges: true },
     (snapshot) => {
       const reviews = snapshot.docs.map((entry) => ({
         ...entry.data({ serverTimestamps: 'estimate' }),
         id: entry.id,
+        hasPendingWrites: entry.metadata.hasPendingWrites,
       }))
-      reviews.sort(
-        (a, b) => (b.createdAt?.toMillis() ?? 0) - (a.createdAt?.toMillis() ?? 0),
-      )
-      onData(reviews)
+      const at = (r) => r.createdAt?.toMillis?.() ?? Number.MAX_SAFE_INTEGER
+      reviews.sort((a, b) => at(b) - at(a))
+      onData({
+        reviews,
+        fromCache: snapshot.metadata.fromCache,
+        hasPendingWrites: snapshot.metadata.hasPendingWrites,
+      })
     },
     onError,
   )
@@ -43,7 +48,7 @@ export function validateReviewInput({ rating, comment }) {
   if (!Number.isInteger(numericRating) || numericRating < 1 || numericRating > 5) {
     return 'Please choose a rating between 1 and 5 stars.'
   }
-  const trimmed = comment.trim()
+  const trimmed = (comment ?? '').trim()
   if (!trimmed) {
     return 'Please write a short review comment.'
   }
@@ -53,7 +58,29 @@ export function validateReviewInput({ rating, comment }) {
   return null
 }
 
-export async function addReview({ shopId, studentUid, studentName, rating, comment }) {
+export function validateReplyInput(replyText) {
+  const trimmed = (replyText ?? '').trim()
+  if (trimmed.length > 500) {
+    return 'Reply must be 500 characters or fewer.'
+  }
+  return null
+}
+
+export function formatReviewSyncError(action, err) {
+  switch (err?.code) {
+    case 'permission-denied':
+      return `Could not ${action} review: you do not have permission for this action.`
+    case 'unauthenticated':
+      return `Could not ${action} review: please sign in again and try again.`
+    case 'not-found':
+      return `Could not ${action} review: this review no longer exists.`
+    default:
+      return `Could not ${action} review. ${err?.message || 'Please try again when online.'}`
+  }
+}
+
+// Not async: validation throws synchronously; caller gets the write promise.
+export function addReview({ shopId, studentUid, studentName, rating, comment }) {
   const error = validateReviewInput({ rating, comment })
   if (error) throw new Error(error)
 
@@ -70,7 +97,8 @@ export async function addReview({ shopId, studentUid, studentName, rating, comme
   })
 }
 
-export async function updateReview(reviewId, { rating, comment }) {
+// Not async: validation throws synchronously; caller gets the write promise.
+export function updateReview(reviewId, { rating, comment }) {
   const error = validateReviewInput({ rating, comment })
   if (error) throw new Error(error)
 
@@ -85,11 +113,11 @@ export function deleteReview(reviewId) {
   return deleteDoc(doc(db, REVIEWS_COLLECTION, reviewId))
 }
 
-export async function replyToReview(reviewId, replyText) {
-  const trimmed = replyText.trim()
-  if (trimmed.length > 500) {
-    throw new Error('Reply must be 500 characters or fewer.')
-  }
+// Not async: validation throws synchronously; caller gets the write promise.
+export function replyToReview(reviewId, replyText) {
+  const error = validateReplyInput(replyText)
+  if (error) throw new Error(error)
+  const trimmed = (replyText ?? '').trim()
 
   return updateDoc(doc(db, REVIEWS_COLLECTION, reviewId), {
     vendorReply: trimmed || null,
