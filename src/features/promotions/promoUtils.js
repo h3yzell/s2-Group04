@@ -38,5 +38,16 @@ export function validatePromoForm(values) {
   if (values.minSpend && Number(values.minSpend) < 0) {
     errors.minSpend = "Minimum spend cannot be negative.";
   }
+    if (values.maxUses && !/^[1-9]\d*$/.test(String(values.maxUses).trim())) {
+    errors.maxUses = "Use a whole number of 1 or more, or leave it empty.";
+  }
+  if (values.description && values.description.trim().length > 100) {
+    errors.description = "Keep the description under 100 characters.";
+  }
   return errors;
+}
+export function promoStatus(promo, now = Date.now()) {
+  if (promo.expiresAt && promo.expiresAt.toMillis() < now) return "expired";
+  if (promo.maxUses > 0 && (promo.usedCount ?? 0) >= promo.maxUses) return "full";
+  return promo.active ? "active" : "off";
 }

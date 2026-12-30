@@ -4,19 +4,27 @@ import { useState } from "react";
 import { useSubscription } from "../../hooks/useSubscription.js";
 import {
   createPromo,
+  deletePromo,
   setPromoActive,
   subscribeToPromos,
 } from "./promoService.js";
-import { describePromo, validatePromoForm } from "./promoUtils.js";
+import { describePromo, promoStatus, validatePromoForm } from "./promoUtils.js";
 
 const EMPTY = {
   code: "",
   type: "percent",
   value: "",
   minSpend: "",
+  maxUses: "",
   expiresOn: "",
+  description: "",
 };
-
+const STATUS_LABEL = {
+  active: "Active",
+  off: "Off",
+  expired: "Expired",
+  full: "Fully claimed",
+}
 
 function PromoManager({ vendorId }) {
   const { data: promos } = useSubscription(subscribeToPromos, [vendorId], []);
@@ -24,6 +32,7 @@ function PromoManager({ vendorId }) {
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [confirmId, setConfirmId] = useState(null);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -43,7 +52,8 @@ function PromoManager({ vendorId }) {
         type: values.type,
         value: Number(values.value),
         minSpend: Number(values.minSpend) || 0,
-        // valid until the END of the chosen day
+        maxUses: Number(values.maxUses) || 0,
+        description: values.description.trim(),
         expiresAt: values.expiresOn
           ? new Date(`${values.expiresOn}T23:59:59`)
           : null,
@@ -54,6 +64,16 @@ function PromoManager({ vendorId }) {
             setFormError(err.reason === 'taken' ? err.message : `Could not create the code. (${err.code ?? err.message})`)
         } finally {
       setBusy(false);
+    }
+  }
+
+   async function handleDelete(code) {
+    setConfirmId(null);
+    try {
+      await deletePromo(vendorId, code);
+    } catch (err) {
+      console.error(err);
+      setFormError(`Could not delete the code. (${err.code ?? err.message})`);
     }
   }
 
@@ -75,6 +95,19 @@ function PromoManager({ vendorId }) {
           placeholder="e.g. ARO10"
         />
         {errors.code && <p className="field-error">{errors.code}</p>}
+     
+       <label htmlFor="promo-desc">Description (optional)</label>
+        <input
+          id="promo-desc"
+          name="description"
+          value={values.description}
+          onChange={handleChange}
+          maxLength={100}
+          placeholder="e.g. Welcome offer for new customers"
+        />
+        {errors.description && (
+          <p className="field-error">{errors.description}</p>
+        )}
 
         <label htmlFor="promo-type">Discount type</label>
         <select
@@ -113,6 +146,21 @@ function PromoManager({ vendorId }) {
         />
         {errors.minSpend && <p className="field-error">{errors.minSpend}</p>}
 
+        <label htmlFor="promo-max">
+          Maximum number of students (optional)
+        </label>
+        <input
+          id="promo-max"
+          name="maxUses"
+          type="number"
+          step="1"
+          min="1"
+          value={values.maxUses}
+          onChange={handleChange}
+          placeholder="Empty = no limit"
+        />
+        {errors.maxUses && <p className="field-error">{errors.maxUses}</p>}
+
         <label htmlFor="promo-until">Valid until (optional)</label>
         <input
           id="promo-until"
@@ -134,26 +182,70 @@ function PromoManager({ vendorId }) {
 
       <ul className="cart-list">
         {promos.length === 0 && <li className="muted">No codes yet.</li>}
-        {promos.map((p) => (
-          <li key={p.id} className="promo-row">
-            <div>
-              <p className="cart-name">{p.code}</p>
-              <p className="muted">
-                {describePromo(p)}
-                {p.minSpend > 0 && ` · min RM ${p.minSpend.toFixed(2)}`}
-                {p.expiresAt &&
-                  ` · until ${p.expiresAt.toDate().toLocaleDateString("en-MY")}`}
-              </p>
-            </div>
-            <button
-              type="button"
-              className="btn btn-outline"
-              onClick={() => setPromoActive(vendorId, p.id, !p.active)}
-            >
-              {p.active ? "Turn off" : "Turn on"}
-            </button>
-          </li>
-        ))}
+        {promos.map((p) => {
+          const status = promoStatus(p);
+          const used = p.usedCount ?? 0;
+          return (
+            <li key={p.id} className="promo-row">
+              <div>
+                <p className="cart-name">
+                  {p.code} <span className="tag">{STATUS_LABEL[status]}</span>
+                </p>
+                {p.description && <p className="muted">{p.description}</p>}
+                <p className="muted">
+                  {describePromo(p)}
+                  {p.minSpend > 0 && ` · min RM ${p.minSpend.toFixed(2)}`}
+                  {p.expiresAt &&
+                    ` · until ${p.expiresAt.toDate().toLocaleDateString("en-MY")}`}
+                  {p.maxUses > 0
+                    ? ` · used ${used} / ${p.maxUses}`
+                    : ` · used ${used}`}
+                </p>
+              </div>
+              <div className="promo-actions">
+                {status === "expired" || status === "full" ? (
+                  <button type="button" className="btn btn-outline" disabled>
+                    {STATUS_LABEL[status]}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => setPromoActive(vendorId, p.id, !p.active)}
+                  >
+                    {p.active ? "Turn off" : "Turn on"}
+                  </button>
+                )}
+                {confirmId === p.id ? (
+                  <>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => handleDelete(p.id)}
+                    >
+                      Yes, delete
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      onClick={() => setConfirmId(null)}
+                    >
+                      Cancel
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => setConfirmId(p.id)}
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

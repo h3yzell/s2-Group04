@@ -4,6 +4,7 @@ import {
   collection,
   doc,
   getDoc,
+  increment,
   onSnapshot,
   serverTimestamp,
   setDoc,
@@ -23,6 +24,7 @@ const MESSAGES = {
   "not-found": "This code is not valid for the shops in your cart.",
   inactive: "That promo code is no longer active.",
   expired: "That promo code has expired.",
+  full: "That promo code has been fully claimed.",
   "already-redeemed": "You have already redeemed this code.",
 };
 const failure = (reason) => new PromoError(reason, MESSAGES[reason]);
@@ -33,20 +35,24 @@ const redemptionRef = (vendorId, code, uid) =>
   doc(db, "vendors", vendorId, "promos", code, "redemptions", uid);
 
 function assertUsable(promo) {
-  if (!promo.active) throw failure("inactive");
+  if (promo.deleted) throw failure("not-found");
   if (promo.expiresAt && promo.expiresAt.toMillis() < Date.now())
     throw failure("expired");
+  if (!promo.active) throw failure("inactive");
+  if (promo.maxUses > 0 && (promo.usedCount ?? 0) >= promo.maxUses)
+    throw failure("full");
 }
-
 
 export function subscribeToPromos(vendorId, onData, onError) {
   return onSnapshot(
     collection(db, "vendors", vendorId, "promos"),
     (snapshot) => {
-      const promos = snapshot.docs.map((d) => ({
-        ...d.data({ serverTimestamps: "estimate" }),
-        id: d.id,
-      }));
+      const promos = snapshot.docs
+        .map((d) => ({
+          ...d.data({ serverTimestamps: "estimate" }),
+          id: d.id,
+        }))
+        .filter((p) => !p.deleted); // "deleted" codes are hidden, not removed
       promos.sort(
         (a, b) =>
           (b.createdAt?.toMillis() ?? 0) - (a.createdAt?.toMillis() ?? 0),
@@ -59,7 +65,7 @@ export function subscribeToPromos(vendorId, onData, onError) {
 
 export async function createPromo(
   vendorId,
-  { code, type, value, minSpend, expiresAt },
+  { code, type, value, minSpend, expiresAt, description, maxUses },
 ) {
   const clean = normaliseCode(code);
   //for prevent same promotion code
@@ -71,7 +77,11 @@ export async function createPromo(
     type,
     value,
     minSpend: minSpend || 0,
+    description: description || "",
+    maxUses: maxUses || 0, // 0 = no limit
+    usedCount: 0,
     active: true,
+    deleted: false,
     expiresAt: expiresAt || null,
     createdAt: serverTimestamp(),
   });
@@ -79,6 +89,9 @@ export async function createPromo(
 
 export const setPromoActive = (vendorId, code, active) =>
   updateDoc(promoRef(vendorId, code), { active });
+
+export const deletePromo = (vendorId, code) =>
+  updateDoc(promoRef(vendorId, code), { deleted: true, active: false });
 
 export async function findPromo(rawCode, uid, vendorIds) {
   const code = normaliseCode(rawCode);
@@ -118,5 +131,8 @@ export async function addRedemptionToBatch(batch, promo, uid) {
   batch.set(redemptionRef(promo.vendorId, promo.code, uid), {
     uid,
     redeemedAt: serverTimestamp(),
+  });
+  batch.update(promoRef(promo.vendorId, promo.code), {
+    usedCount: increment(1),
   });
 }

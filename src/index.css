@@ -190,6 +190,8 @@ a.card:hover { border-color: var(--green-light); }
 .modal h3 { margin: 0 0 0.5rem; }
 .promo-terms { margin: 0 0 1rem; font-size: 0.85rem; }
 .promo-terms summary { cursor: pointer; font-weight: 600; }
+.promo-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
+.promo-actions .btn { width: auto; margin-top: 0; }
 
 /* Group project v1.1: offline messages */
 .offline-banner { margin: 0; padding: 0.6rem 1.5rem; background: #fff7e0;
