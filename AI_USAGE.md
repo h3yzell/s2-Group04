@@ -86,10 +86,22 @@ Each group member logs their own AI usage entries under their matric number.
 ### Week 10 (v1.0 — Favourites)
 - **Tool:** Claude Code
 - **What I used it for:**
-
+  - Built the Favourites feature (`FavouritesProvider.jsx`, `Favourites.jsx`, `FavouritesContext.js`, `useFavourites.js`) so students can save and search favourite vendors and menu items in Firestore (`users/{uid}/favourites/list`).
 - **Problems I ran into and what I learned:**
-
+  - Had to strip `undefined` fields before saving to Firestore, otherwise `setDoc` throws an error.
 - **How I verified it:**
+  - Tested adding and removing favourite vendors and menu items while signed in, and checked that they stayed saved after refreshing.
+
+### Week 11 (v1.1 — Favourites offline support)
+- **Tool:** Antigravity
+- **What I used it for:**
+  - Added `public/data/favourites.json` and the `StaleWhileRevalidate` caching route (`favourites-data`) in `vite.config.js` under `2417035`.
+  - Updated `FavouritesProvider.jsx` to use `includeMetadataChanges: true` for `fromCache` and `pending` states, and removed `await` on `setDoc` so offline toggles queue immediately.
+  - Updated `Favourites.jsx` to show the cached-copy and waiting-to-send notes, and added my rows to `README.md`.
+- **Problems I ran into and what I learned:**
+  - Learned that Firestore data uses its own local cache rather than the service worker, and `StaleWhileRevalidate` is for static HTTP files like `favourites.json`.
+- **How I verified it:**
+  - Ran `npm run build` to confirm `dist/sw.js` generated cleanly with no errors.
 
 ## 2410233
 
