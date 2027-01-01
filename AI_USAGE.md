@@ -97,7 +97,6 @@ Each group member logs their own AI usage entries under their matric number.
   - Checked DevTools → Application → Cache Storage: `promotions-data` contains `/data/promos.json` (the promo note).
   - With Network set to Offline, the page still opens, the note shows, and the Apply button is disabled with an offline message. The code can only be applied when there is a network connection.
 
-
 ## 2417035
 
 ### Week 10 (v1.0 — Favourites)
