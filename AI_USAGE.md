@@ -81,6 +81,23 @@ Each group member logs their own AI usage entries under their matric number.
   - Student able to use the promo code on item from my vendor successfully
   - student unable to redeem the promo code twice or use it on another vendor
 
+### Week 11 (v1.1 — Promotions offline behaviour)
+- **Tool:** Claude code
+- **What I asked for:** To understand the Week 9–11 offline steps and how to apply them to my Promotions feature: which caching route to add and what a user can still do when offline.
+- **What AI gave:** A clear path to set up the PWA part of my feature: a caching route for `/data/promos.json` (Stale-While-Revalidate), an offline message in the promo box, and an explanation of why applying a code needs a connection.
+- **One thing the AI got wrong:** It first suggested a route for the `/cart` page, which never ran because `navigateFallback` already serves page URLs. Its example also fetched `/promos/terms.json` while the route watched `/data/promos.json`, so nothing was cached until I made the two paths match.
+- **What I learned:**
+  - Precache covers my built files (the app shell). Runtime caching covers requests made after the page loads, such as a JSON file.
+  - A Workbox route can only cache something that has a URL. Promo codes come through Firestore, so their offline copy comes from Firestore's own cache.
+  - Applying a code should need a connection, because an old saved copy could show a used or expired code as valid.
+  - The URL in the route and the URL in the fetch must match exactly.
+- **How I verified it:**
+  - `npm run build` and `npm run preview`.
+  - Went to `/cart`, the page where the user applies the code.
+  - Checked DevTools → Application → Cache Storage: `promotions-data` contains `/data/promos.json` (the promo note).
+  - With Network set to Offline, the page still opens, the note shows, and the Apply button is disabled with an offline message. The code can only be applied when there is a network connection.
+
+
 ## 2417035
 
 ### Week 10 (v1.0 — Favourites)
